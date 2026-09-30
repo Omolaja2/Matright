@@ -35,6 +35,25 @@
     .change-display.show { display: block; }
     .change-display.negative { background: #fee2e2; color: #991b1b; }
 
+    /* Product Detail Modal */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--surface); border-radius: var(--radius); width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h3 { margin: 0; font-size: 16px; }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+    .modal-body { padding: 20px; }
+    .modal-body .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .modal-body .detail-row:last-child { border-bottom: none; }
+    .modal-body .detail-label { color: var(--text-muted); font-size: 13px; }
+    .modal-body .detail-value { font-weight: 600; font-size: 14px; }
+    .modal-body .detail-value.price { color: var(--primary); font-size: 18px; }
+    .modal-body .detail-value.warning { color: var(--warning); }
+    .modal-body .detail-value.danger { color: var(--danger); }
+    .modal-body .detail-value.success { color: var(--success); }
+    .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+    .qty-input { width: 80px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; }
+
     @@media (max-width: 900px) {
         .pos-layout { grid-template-columns: 1fr; height: auto; }
     }
@@ -94,10 +113,6 @@
                         <span>Sub Total</span>
                         <span id="subTotalDisplay">@CurrencyHelper.FormatCurrency(0)</span>
                     </div>
-                    <div class="total-row">
-                        <span>Tax</span>
-                        <span id="taxDisplay">@CurrencyHelper.FormatCurrency(0)</span>
-                    </div>
                     <div class="total-row grand">
                         <span>Grand Total</span>
                         <span id="grandTotalDisplay">@CurrencyHelper.FormatCurrency(0)</span>
@@ -134,9 +149,66 @@
     </div>
 </form>
 
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalProductName">Product Details</h3>
+            <button type="button" class="modal-close" onclick="closeProductModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-row">
+                <span class="detail-label">Category</span>
+                <span class="detail-value" id="modalCategory"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Barcode</span>
+                <span class="detail-value" id="modalBarcode"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Sale Price</span>
+                <span class="detail-value price" id="modalSalePrice"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Cost Price</span>
+                <span class="detail-value" id="modalCostPrice"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Store Stock</span>
+                <span class="detail-value" id="modalStoreStock"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Shelf Stock</span>
+                <span class="detail-value" id="modalShelfStock"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Available</span>
+                <span class="detail-value" id="modalTotalStock"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Expiration Date</span>
+                <span class="detail-value" id="modalExpiration"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Minimum Stock Alert</span>
+                <span class="detail-value" id="modalMinStock"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Quantity</span>
+                <input type="number" id="modalQty" class="qty-input" value="1" min="1" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancel</button>
+            <button type="button" class="btn btn-accent" onclick="confirmAddToCart()">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
     let cart = [];
+    let selectedProduct = null;
     const formatCurrency = (amount) => {
         return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(amount);
     };
@@ -155,6 +227,34 @@
     searchInput.addEventListener('focus', function () {
         if (this.value.trim().length >= 2) resultsDiv.classList.add('show');
     });
+
+    // Load all products on page load
+    async function loadAllProducts() {
+        try {
+            const res = await fetch('/Products/Search?q=');
+            const products = await res.json();
+            resultsDiv.innerHTML = '';
+            if (products.length === 0) {
+                resultsDiv.innerHTML = '<div class="product-result-item"><span>No products available</span></div>';
+                resultsDiv.classList.add('show');
+                return;
+            }
+            products.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'product-result-item';
+                var imgHtml = p.imageUrl ? '<img src="' + p.imageUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;margin-right:10px;">' : '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#f3f4f6;font-size:10px;font-weight:700;color:#999;margin-right:10px;">' + p.name.substring(0,2) + '</span>';
+                div.innerHTML = '<div style="display:flex;align-items:center;">' + imgHtml + '<div><div class="prod-name">' + p.name + '</div><div class="prod-price">' + (p.barcode || '') + '</div></div></div><div>' + formatCurrency(p.salesPrice) + '</div>';
+                div.addEventListener('click', () => showProductModal(p));
+                resultsDiv.appendChild(div);
+            });
+            resultsDiv.classList.add('show');
+        } catch (e) {
+            console.error('Load failed', e);
+        }
+    }
+
+    // Load products on page load
+    loadAllProducts();
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.pos-search')) resultsDiv.classList.remove('show');
@@ -175,7 +275,7 @@
                 div.className = 'product-result-item';
                 var imgHtml = p.imageUrl ? '<img src="' + p.imageUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;margin-right:10px;">' : '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#f3f4f6;font-size:10px;font-weight:700;color:#999;margin-right:10px;">' + p.name.substring(0,2) + '</span>';
                 div.innerHTML = '<div style="display:flex;align-items:center;">' + imgHtml + '<div><div class="prod-name">' + p.name + '</div><div class="prod-price">' + (p.barcode || '') + '</div></div></div><div>' + formatCurrency(p.salesPrice) + '</div>';
-                div.addEventListener('click', () => addToCart(p));
+                div.addEventListener('click', () => showProductModal(p));
                 resultsDiv.appendChild(div);
             });
             resultsDiv.classList.add('show');
@@ -184,25 +284,59 @@
         }
     }
 
-    function addToCart(product) {
-        const existing = cart.find(i => i.productId === product.id);
+    function showProductModal(product) {
+        selectedProduct = product;
+        document.getElementById('modalProductName').textContent = product.name;
+        document.getElementById('modalCategory').textContent = product.category || 'N/A';
+        document.getElementById('modalBarcode').textContent = product.barcode || 'N/A';
+        document.getElementById('modalSalePrice').textContent = formatCurrency(product.salesPrice);
+        document.getElementById('modalCostPrice').textContent = formatCurrency(product.costPrice || 0);
+        document.getElementById('modalStoreStock').textContent = product.storeQuantity || 0;
+        document.getElementById('modalShelfStock').textContent = product.shelfQuantity || 0;
+        const totalStock = (product.storeQuantity || 0) + (product.shelfQuantity || 0);
+        document.getElementById('modalTotalStock').textContent = totalStock;
+        document.getElementById('modalTotalStock').className = 'detail-value ' + (totalStock <= 0 ? 'danger' : totalStock <= (product.minimumStock || 10) ? 'warning' : 'success');
+        document.getElementById('modalExpiration').textContent = product.expirationDate ? new Date(product.expirationDate).toLocaleDateString() : 'N/A';
+        document.getElementById('modalExpiration').className = 'detail-value ' + (product.expirationDate && new Date(product.expirationDate) < new Date() ? 'danger' : product.expirationDate && new Date(product.expirationDate) < new Date(Date.now() + 30*24*60*60*1000) ? 'warning' : '');
+        document.getElementById('modalMinStock').textContent = product.minimumStock || 10;
+        
+        document.getElementById('productModal').classList.add('show');
+        resultsDiv.classList.remove('show');
+        searchInput.value = '';
+    }
+
+    function closeProductModal() {
+        document.getElementById('productModal').classList.remove('show');
+        selectedProduct = null;
+        searchInput.focus();
+    }
+
+    function confirmAddToCart() {
+        if (!selectedProduct) return;
+        
+        const qty = parseInt(document.getElementById('modalQty').value) || 1;
+        const totalStock = (selectedProduct.storeQuantity || 0) + (selectedProduct.shelfQuantity || 0);
+        
+        if (qty > totalStock) {
+            alert('Not enough stock. Available: ' + totalStock);
+            return;
+        }
+
+        const existing = cart.find(i => i.productId === selectedProduct.id);
         if (existing) {
-            existing.quantity++;
+            existing.quantity += qty;
         } else {
             cart.push({
-                productId: product.id,
-                productName: product.name,
-                barcode: product.barcode || '',
-                unitPrice: product.salesPrice,
-                costPrice: product.costPrice || 0,
-                taxRate: product.taxRate || 0,
-                quantity: 1
+                productId: selectedProduct.id,
+                productName: selectedProduct.name,
+                barcode: selectedProduct.barcode || '',
+                unitPrice: selectedProduct.salesPrice,
+                costPrice: selectedProduct.costPrice || 0,
+                quantity: qty
             });
         }
         renderCart();
-        searchInput.value = '';
-        resultsDiv.classList.remove('show');
-        searchInput.focus();
+        closeProductModal();
     }
 
     function removeFromCart(index) {
@@ -223,33 +357,30 @@
         if (cart.length === 0) {
             tbody.innerHTML = '<tr id="cartEmptyRow"><td colspan="5"><div class="cart-empty"><i class="fas fa-shopping-cart"></i><div>No items in cart</div></div></td></tr>';
             document.getElementById('submitSale').disabled = true;
-            updateTotals(0, 0, 0);
+            updateTotals(0, 0);
             return;
         }
         document.getElementById('submitSale').disabled = false;
-        let subTotal = 0, tax = 0;
+        let subTotal = 0;
         cart.forEach((item, i) => {
             const total = item.unitPrice * item.quantity;
-            const itemTax = total * item.taxRate / 100;
             subTotal += total;
-            tax += itemTax;
             const tr = document.createElement('tr');
             tr.className = 'cart-item-row';
             tr.innerHTML = '<td>' + item.productName + '</td><td><div class="item-qty"><button type="button" onclick="updateQty(' + i + ',-1)">-</button><span>' + item.quantity + '</span><button type="button" onclick="updateQty(' + i + ',1)">+</button></div></td><td>' + formatCurrency(item.unitPrice) + '</td><td>' + formatCurrency(total) + '</td><td><button type="button" class="item-remove" onclick="removeFromCart(' + i + ')"><i class="fas fa-times"></i></button></td>';
             tbody.appendChild(tr);
         });
-        updateTotals(subTotal, tax, subTotal + tax);
+        updateTotals(subTotal, subTotal);
     }
 
-    function updateTotals(sub, tax, grand) {
+    function updateTotals(sub, grand) {
         document.getElementById('subTotalDisplay').textContent = formatCurrency(sub);
-        document.getElementById('taxDisplay').textContent = formatCurrency(tax);
         document.getElementById('grandTotalDisplay').textContent = formatCurrency(grand);
         calculateChange();
     }
 
     function calculateChange() {
-        const grand = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity * (1 + i.taxRate / 100), 0);
+        const grand = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
         const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
         const change = paid - grand;
         const changeDiv = document.getElementById('changeDisplay');
@@ -280,7 +411,7 @@
         const existing = form.querySelectorAll('.dynamic-input');
         existing.forEach(el => el.remove());
         cart.forEach((item, i) => {
-            const fields = { 'ProductId': item.productId, 'Quantity': item.quantity, 'UnitPrice': item.unitPrice, 'CostPrice': item.costPrice, 'TaxRate': item.taxRate, 'ProductName': item.productName, 'Barcode': item.barcode };
+            const fields = { 'ProductId': item.productId, 'Quantity': item.quantity, 'UnitPrice': item.unitPrice, 'CostPrice': item.costPrice, 'ProductName': item.productName, 'Barcode': item.barcode };
             for (const [key, val] of Object.entries(fields)) {
                 const input = document.createElement('input');
                 input.type = 'hidden';

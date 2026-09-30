@@ -1,0 +1,42 @@
+[2026-09-05 15:37:31.279] [INF] Starting PharMarket application
+[2026-09-05 15:37:36.410] [INF] PharMarket is ready on 
+[2026-09-05 15:37:56.670] [WRN] As of ""2026-09-05T14:37:56.2241518+00:00"", the heartbeat has been running for ""00:00:02.3067494"" which is longer than ""00:00:01"". This could be caused by thread pool starvation.
+[2026-09-05 15:38:03.019] [INF] HTTP GET / started. RequestId: f1982870-c058-4e0e-be7c-56f50b7ff91e
+[2026-09-05 15:38:03.019] [INF] HTTP GET / started. RequestId: cd2f02f4-11cf-49a4-bf99-e78ee5be3d19
+[2026-09-05 15:38:03.716] [WRN] Failed to determine the https port for redirect.
+[2026-09-05 15:38:18.557] [WRN] Entity 'Supplier' has a global query filter defined and is the required end of a relationship with the entity 'Purchase'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+[2026-09-05 15:38:18.558] [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'PurchaseItem'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+[2026-09-05 15:38:18.559] [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'SaleItem'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+[2026-09-05 15:38:18.559] [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'Stock'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+[2026-09-05 15:38:35.832] [INF] HTTP GET / completed 200 in 32817ms. RequestId: cd2f02f4-11cf-49a4-bf99-e78ee5be3d19
+[2026-09-05 15:38:35.845] [INF] HTTP GET / completed 200 in 32831ms. RequestId: f1982870-c058-4e0e-be7c-56f50b7ff91e
+[2026-09-05 15:38:36.263] [INF] HTTP GET /js/templatemo-catalyst-script.js started. RequestId: bad85654-7896-40e0-916f-1ca6bf688f7b
+[2026-09-05 15:38:36.294] [INF] HTTP GET /css/templatemo-catalyst-style.css started. RequestId: 89f4f735-7938-4f40-82ea-79799a5a0ad1
+[2026-09-05 15:38:36.538] [INF] HTTP GET /js/templatemo-catalyst-script.js completed 200 in 274ms. RequestId: bad85654-7896-40e0-916f-1ca6bf688f7b
+[2026-09-05 15:38:36.541] [INF] HTTP GET /css/templatemo-catalyst-style.css completed 200 in 246ms. RequestId: 89f4f735-7938-4f40-82ea-79799a5a0ad1
+[2026-09-05 15:38:45.899] [INF] HTTP GET /Account/Login started. RequestId: 3ee7ba74-45cc-4384-acf4-db9276d48ebd
+[2026-09-05 15:38:47.378] [INF] HTTP GET /Account/Login completed 200 in 1478ms. RequestId: 3ee7ba74-45cc-4384-acf4-db9276d48ebd
+[2026-09-05 15:38:53.760] [INF] HTTP POST /Account/Login started. RequestId: dc64e73d-5848-4932-9f24-6fa63f685768
+[2026-09-05 15:38:55.939] [INF] HTTP POST /Account/Login completed 302 in 2178ms. RequestId: dc64e73d-5848-4932-9f24-6fa63f685768
+[2026-09-05 15:38:56.271] [INF] HTTP GET /Home started. RequestId: 0e4242a5-0cbc-4503-83f7-eb5400ddc1a5
+[2026-09-05 15:38:59.274] [INF] HTTP GET /Home completed 200 in 3003ms. RequestId: 0e4242a5-0cbc-4503-83f7-eb5400ddc1a5
+[2026-09-05 15:38:59.328] [INF] HTTP GET /css/app.css started. RequestId: 8159b627-5e10-4830-bffc-a94cce4fa1ce
+[2026-09-05 15:38:59.329] [INF] HTTP GET /js/app.js started. RequestId: 95095be2-1c01-44f7-a744-1607cf0ca643
+[2026-09-05 15:38:59.368] [INF] HTTP GET /css/app.css completed 200 in 40ms. RequestId: 8159b627-5e10-4830-bffc-a94cce4fa1ce
+[2026-09-05 15:38:59.368] [INF] HTTP GET /js/app.js completed 200 in 39ms. RequestId: 95095be2-1c01-44f7-a744-1607cf0ca643
+[2026-09-05 15:39:04.180] [INF] HTTP GET /Sales/POS started. RequestId: 1b9017db-1980-47fe-9e63-d7f6f835cff8
+[2026-09-05 15:39:04.474] [INF] HTTP GET /Sales/POS completed 200 in 293ms. RequestId: 1b9017db-1980-47fe-9e63-d7f6f835cff8
+[2026-09-05 15:39:05.476] [INF] HTTP GET /Sales started. RequestId: 0f97a4bd-fd0e-43d9-9424-ca3546075efe
+[2026-09-05 15:39:05.859] [INF] HTTP GET /Sales completed 200 in 382ms. RequestId: 0f97a4bd-fd0e-43d9-9424-ca3546075efe
+[2026-09-05 15:39:36.572] [INF] HTTP GET /Products started. RequestId: 3e365268-d71e-4b9e-b880-146db353a96f
+[2026-09-05 15:39:37.934] [INF] HTTP GET /Products completed 200 in 1362ms. RequestId: 3e365268-d71e-4b9e-b880-146db353a96f
+[2026-09-05 15:39:41.990] [INF] HTTP GET /Products/Details/3 started. RequestId: 8252956d-75e3-4b67-afe3-91165702382b
+[2026-09-05 15:39:42.423] [INF] HTTP GET /Products/Details/3 completed 200 in 433ms. RequestId: 8252956d-75e3-4b67-afe3-91165702382b
+[2026-09-05 15:39:45.001] [INF] HTTP GET / started. RequestId: 14bcd559-a2ee-42e8-a77f-b8a1f1ae4030
+[2026-09-05 15:39:45.007] [INF] HTTP GET / completed 302 in 5ms. RequestId: 14bcd559-a2ee-42e8-a77f-b8a1f1ae4030
+[2026-09-05 15:39:45.014] [INF] HTTP GET /Home started. RequestId: a301f134-0db7-4355-9753-5989afcc4f4f
+[2026-09-05 15:39:45.089] [INF] HTTP GET /Home completed 200 in 74ms. RequestId: a301f134-0db7-4355-9753-5989afcc4f4f
+[2026-09-05 15:50:13.944] [INF] HTTP GET /Home started. RequestId: a4ad1c0a-0bae-407f-8e93-79097e3c083f
+[2026-09-05 15:50:14.336] [INF] HTTP GET /Home completed 200 in 391ms. RequestId: a4ad1c0a-0bae-407f-8e93-79097e3c083f
+[2026-09-05 15:50:14.935] [INF] HTTP GET /favicon.ico started. RequestId: d65ad16b-4de3-4976-ad33-dd0633099b8e
+[2026-09-05 15:50:14.982] [INF] HTTP GET /favicon.ico completed 200 in 46ms. RequestId: d65ad16b-4de3-4976-ad33-dd0633099b8e

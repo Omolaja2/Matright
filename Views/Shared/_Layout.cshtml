@@ -63,15 +63,7 @@
             <a href="/Stock" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Stock" ? "active" : "")">
                 <i class="fas fa-warehouse"></i><span>Stock</span>
             </a>
-            @if (User.IsInRole("Admin"))
-            {
-                <a href="/Purchases" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchases" ? "active" : "")">
-                    <i class="fas fa-truck-loading"></i><span>Purchases</span>
-                </a>
-                <a href="/Suppliers" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Suppliers" ? "active" : "")">
-                    <i class="fas fa-handshake"></i><span>Suppliers</span>
-                </a>
-            }
+            
             @if (User.IsInRole("Admin"))
             {
                 <div class="nav-section">FINANCE</div>

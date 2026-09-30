@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PharMarket.Data;
 using PharMarket.Exceptions;
@@ -13,10 +14,12 @@ namespace PharMarket.Controllers;
 public class SalesController : BaseController
 {
     private readonly ISalesService _salesService;
+    private readonly AppDbContext _context;
 
-    public SalesController(ISalesService salesService)
+    public SalesController(ISalesService salesService, AppDbContext context)
     {
         _salesService = salesService;
+        _context = context;
     }
 
     public IActionResult POS()
@@ -45,12 +48,19 @@ public class SalesController : BaseController
         return RedirectToAction(nameof(Details), new { id = sale.Id });
     }
 
-    public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, Models.Enums.PaymentMethod? paymentMethod)
+    public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, Models.Enums.PaymentMethod? paymentMethod, int? userId)
     {
         var storeId = User.GetStoreId();
         if (!storeId.HasValue) return RedirectToAction("Setup", "Store");
 
-        var model = await _salesService.GetSalesReportAsync(storeId.Value, startDate, endDate, paymentMethod);
+        var model = await _salesService.GetSalesReportAsync(storeId.Value, startDate, endDate, paymentMethod, userId);
+        
+        var staff = await _context.Users
+            .Where(u => u.StoreId == storeId.Value && u.IsActive)
+            .Select(u => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = u.Id.ToString(), Text = u.FullName })
+            .ToListAsync();
+        ViewBag.Staff = staff;
+        
         return View(model);
     }
 

@@ -24,9 +24,6 @@
                 <select asp-for="CategoryFilter" asp-items="@(new SelectList(ViewBag.Categories as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>(), "Value", "Text"))" class="form-control">
                     <option value="">All Categories</option>
                 </select>
-                <select asp-for="SupplierFilter" asp-items="@(new SelectList(ViewBag.Suppliers as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>(), "Value", "Text"))" class="form-control">
-                    <option value="">All Suppliers</option>
-                </select>
                 <button type="submit" class="btn btn-primary btn-sm">
                     <i class="fas fa-search"></i> Search
                 </button>
@@ -74,9 +71,9 @@
                                 {
                                     <span class="badge badge-danger">Out of Stock</span>
                                 }
-                                else if (product.TotalStock <= 10)
+                                else if (product.TotalStock <= product.MinimumStock)
                                 {
-                                    <span class="badge badge-warning">@product.TotalStock</span>
+                                    <span class="badge badge-warning">@product.TotalStock (Low)</span>
                                 }
                                 else
                                 {
@@ -140,8 +137,7 @@
                     <a asp-action="Index"
                        asp-route-page="@(Model.CurrentPage - 1)"
                        asp-route-searchQuery="@Model.SearchQuery"
-                       asp-route-categoryFilter="@Model.CategoryFilter"
-                       asp-route-supplierFilter="@Model.SupplierFilter">
+                       asp-route-categoryFilter="@Model.CategoryFilter">
                         <i class="fas fa-chevron-left"></i>
                     </a>
                 }
@@ -152,7 +148,6 @@
                        asp-route-page="@i"
                        asp-route-searchQuery="@Model.SearchQuery"
                        asp-route-categoryFilter="@Model.CategoryFilter"
-                       asp-route-supplierFilter="@Model.SupplierFilter"
                        class="@(i == Model.CurrentPage ? "active" : "")">@i</a>
                 }
 
@@ -161,8 +156,7 @@
                     <a asp-action="Index"
                        asp-route-page="@(Model.CurrentPage + 1)"
                        asp-route-searchQuery="@Model.SearchQuery"
-                       asp-route-categoryFilter="@Model.CategoryFilter"
-                       asp-route-supplierFilter="@Model.SupplierFilter">
+                       asp-route-categoryFilter="@Model.CategoryFilter">
                         <i class="fas fa-chevron-right"></i>
                     </a>
                 }

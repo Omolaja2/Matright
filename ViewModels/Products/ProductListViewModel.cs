@@ -22,5 +22,6 @@ public class ProductListItem
     public decimal CostPrice { get; set; }
     public decimal SalesPrice { get; set; }
     public int TotalStock { get; set; }
+    public int MinimumStock { get; set; }
     public bool IsActive { get; set; }
 }

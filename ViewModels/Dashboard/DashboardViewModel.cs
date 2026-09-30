@@ -1,4 +1,5 @@
 using PharMarket.Models.Entities;
+using PharMarket.Services;
 
 namespace PharMarket.ViewModels.Dashboard;
 
@@ -20,6 +21,20 @@ public class DashboardViewModel
     public List<TopSellingProduct> TopSellingProducts { get; set; } = new();
     public List<SalesTrend> SalesTrend { get; set; } = new();
     public List<ExpenseBreakdown> ExpenseBreakdown { get; set; } = new();
+    public List<DashboardProduct> Products { get; set; } = new();
+    public List<RecentSale> RecentSales { get; set; } = new();
+}
+
+public class DashboardProduct
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Barcode { get; set; }
+    public string? ImageUrl { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public decimal SalesPrice { get; set; }
+    public int TotalStock { get; set; }
+    public int MinimumStock { get; set; }
 }
 
 public class TopSellingProduct

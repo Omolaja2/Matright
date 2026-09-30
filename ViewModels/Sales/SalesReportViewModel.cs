@@ -7,15 +7,16 @@ public class SalesReportViewModel
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public PaymentMethod? PaymentMethodFilter { get; set; }
+    public int? UserIdFilter { get; set; }
     public List<SalesReportItem> Sales { get; set; } = new();
     public decimal TotalSales => Sales.Sum(s => s.TotalAmount);
-    public decimal TotalTax => Sales.Sum(s => s.TaxAmount);
     public int TotalTransactions => Sales.Count;
     public decimal AverageTransactionValue => TotalTransactions > 0 ? TotalSales / TotalTransactions : 0;
 }
 
 public class SalesReportItem
 {
+    public int Id { get; set; }
     public string InvoiceNumber { get; set; } = string.Empty;
     public DateTime SaleDate { get; set; }
     public decimal SubTotal { get; set; }

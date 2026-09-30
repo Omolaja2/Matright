@@ -1,1 +1,103 @@
 2026-09-02 16:07:42.484 +01:00 [INF] Starting PharMarket application
+2026-09-02 16:07:43.122 +01:00 [INF] PharMarket is ready on 
+2026-09-02 16:07:51.291 +01:00 [INF] HTTP GET / started. RequestId: 1607c4d3-029c-4b25-83bc-0b1e07e8cd72
+2026-09-02 16:07:51.417 +01:00 [WRN] Failed to determine the https port for redirect.
+2026-09-02 16:07:53.336 +01:00 [WRN] Entity 'Supplier' has a global query filter defined and is the required end of a relationship with the entity 'Purchase'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-09-02 16:07:53.342 +01:00 [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'PurchaseItem'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-09-02 16:07:53.348 +01:00 [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'SaleItem'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-09-02 16:07:53.352 +01:00 [WRN] Entity 'Product' has a global query filter defined and is the required end of a relationship with the entity 'Stock'. This may lead to unexpected results when the required entity is filtered out. Either configure the navigation as optional, or define matching query filters for both entities in the navigation. See https://go.microsoft.com/fwlink/?linkid=2131316 for more information.
+2026-09-02 16:07:55.790 +01:00 [INF] HTTP GET / completed 200 in 4508ms. RequestId: 1607c4d3-029c-4b25-83bc-0b1e07e8cd72
+2026-09-02 16:08:25.637 +01:00 [INF] HTTP GET /Account/Login started. RequestId: 749dd1db-0507-4e10-9d06-6b091f724b67
+2026-09-02 16:08:25.940 +01:00 [INF] HTTP GET /Account/Login completed 200 in 302ms. RequestId: 749dd1db-0507-4e10-9d06-6b091f724b67
+2026-09-02 16:08:29.264 +01:00 [INF] HTTP POST /Account/Login started. RequestId: f3543aaf-9c09-4b72-a668-162254eec6d7
+2026-09-02 16:08:29.932 +01:00 [INF] HTTP POST /Account/Login completed 302 in 668ms. RequestId: f3543aaf-9c09-4b72-a668-162254eec6d7
+2026-09-02 16:08:29.942 +01:00 [INF] HTTP GET /Home started. RequestId: 141214bd-9067-4662-b74e-fa5bcda0edec
+2026-09-02 16:08:30.426 +01:00 [INF] HTTP GET /Home completed 200 in 483ms. RequestId: 141214bd-9067-4662-b74e-fa5bcda0edec
+2026-09-02 16:08:34.232 +01:00 [INF] HTTP POST /Account/Logout started. RequestId: eacc9887-8d8a-4585-9ac4-146caaa2e717
+2026-09-02 16:08:34.306 +01:00 [INF] HTTP POST /Account/Logout completed 302 in 73ms. RequestId: eacc9887-8d8a-4585-9ac4-146caaa2e717
+2026-09-02 16:08:34.324 +01:00 [INF] HTTP GET /Account/Login started. RequestId: 58329020-b74c-4c1c-a6be-853d37610c34
+2026-09-02 16:08:34.335 +01:00 [INF] HTTP GET /Account/Login completed 200 in 10ms. RequestId: 58329020-b74c-4c1c-a6be-853d37610c34
+2026-09-02 16:08:36.877 +01:00 [INF] HTTP POST /Account/Login started. RequestId: 658a2e60-dccc-4410-aca1-7d4a2463af3e
+2026-09-02 16:08:36.893 +01:00 [INF] HTTP POST /Account/Login completed 302 in 15ms. RequestId: 658a2e60-dccc-4410-aca1-7d4a2463af3e
+2026-09-02 16:08:36.924 +01:00 [INF] HTTP GET /Home started. RequestId: e5f84874-d345-4b19-ac9e-96ffaf721601
+2026-09-02 16:08:36.977 +01:00 [INF] HTTP GET /Home completed 200 in 49ms. RequestId: e5f84874-d345-4b19-ac9e-96ffaf721601
+2026-09-02 16:08:40.515 +01:00 [INF] HTTP GET /Sales started. RequestId: d4c30bb3-1233-4d78-aeb7-fe6b925a58b7
+2026-09-02 16:08:40.637 +01:00 [INF] HTTP GET /Sales completed 200 in 121ms. RequestId: d4c30bb3-1233-4d78-aeb7-fe6b925a58b7
+2026-09-02 16:08:42.725 +01:00 [INF] HTTP GET /Stock started. RequestId: 614d4587-3dbb-4dea-b552-e543e177a8ad
+2026-09-02 16:08:42.844 +01:00 [INF] HTTP GET /Stock completed 200 in 118ms. RequestId: 614d4587-3dbb-4dea-b552-e543e177a8ad
+2026-09-02 16:08:43.063 +01:00 [INF] HTTP GET /Stock started. RequestId: 5bafd272-d016-4cdc-837c-7a25c4175f8c
+2026-09-02 16:08:43.076 +01:00 [INF] HTTP GET /Stock completed 200 in 13ms. RequestId: 5bafd272-d016-4cdc-837c-7a25c4175f8c
+2026-09-02 16:08:46.171 +01:00 [INF] HTTP GET /Stock/Store started. RequestId: c6acb595-1e0c-4166-944b-eb23ecd7e505
+2026-09-02 16:08:46.299 +01:00 [INF] HTTP GET /Stock/Store completed 200 in 128ms. RequestId: c6acb595-1e0c-4166-944b-eb23ecd7e505
+2026-09-02 16:08:47.669 +01:00 [INF] HTTP GET /Stock started. RequestId: abb3d726-334b-48a7-9fae-a4254b9d23bc
+2026-09-02 16:08:47.684 +01:00 [INF] HTTP GET /Stock completed 200 in 14ms. RequestId: abb3d726-334b-48a7-9fae-a4254b9d23bc
+2026-09-02 16:08:48.682 +01:00 [INF] HTTP GET /Stock/Shelf started. RequestId: a5c5083f-14a7-4dc4-b81f-130e94717ee9
+2026-09-02 16:08:48.736 +01:00 [INF] HTTP GET /Stock/Shelf completed 200 in 54ms. RequestId: a5c5083f-14a7-4dc4-b81f-130e94717ee9
+2026-09-02 16:08:50.677 +01:00 [INF] HTTP GET /Reports/Sales started. RequestId: 2dc2b697-dce4-4d03-a526-06ea1fd4bf52
+2026-09-02 16:08:50.718 +01:00 [INF] HTTP GET /Reports/Sales completed 200 in 40ms. RequestId: 2dc2b697-dce4-4d03-a526-06ea1fd4bf52
+2026-09-02 16:08:53.153 +01:00 [INF] HTTP POST /Account/Logout started. RequestId: 821da0b1-fb97-422b-9aaf-7dc0bf586374
+2026-09-02 16:08:53.161 +01:00 [INF] HTTP POST /Account/Logout completed 302 in 8ms. RequestId: 821da0b1-fb97-422b-9aaf-7dc0bf586374
+2026-09-02 16:08:53.187 +01:00 [INF] HTTP GET /Account/Login started. RequestId: 0dedc55e-3880-4b8b-9017-5ca9a1565117
+2026-09-02 16:08:53.213 +01:00 [INF] HTTP GET /Account/Login completed 200 in 25ms. RequestId: 0dedc55e-3880-4b8b-9017-5ca9a1565117
+2026-09-02 16:08:56.178 +01:00 [INF] HTTP POST /Account/Login started. RequestId: 8abf705c-cd84-4ded-94ed-a2fc0def0453
+2026-09-02 16:08:56.197 +01:00 [INF] HTTP POST /Account/Login completed 302 in 19ms. RequestId: 8abf705c-cd84-4ded-94ed-a2fc0def0453
+2026-09-02 16:08:56.234 +01:00 [INF] HTTP GET /Home started. RequestId: c0c5678a-e0fb-4d5c-ae24-c67d54137f75
+2026-09-02 16:08:56.298 +01:00 [INF] HTTP GET /Home completed 200 in 64ms. RequestId: c0c5678a-e0fb-4d5c-ae24-c67d54137f75
+2026-09-02 16:08:58.019 +01:00 [INF] HTTP GET /Products started. RequestId: 0d4560bc-dfb1-41e7-9c8b-1aff1844f0c1
+2026-09-02 16:08:58.297 +01:00 [INF] HTTP GET /Products completed 200 in 277ms. RequestId: 0d4560bc-dfb1-41e7-9c8b-1aff1844f0c1
+2026-09-02 16:09:00.240 +01:00 [INF] HTTP GET /Products/Create started. RequestId: 58269136-9f64-461d-b709-88f4bb4d9233
+2026-09-02 16:09:00.452 +01:00 [INF] HTTP GET /Products/Create completed 200 in 212ms. RequestId: 58269136-9f64-461d-b709-88f4bb4d9233
+2026-09-02 16:09:24.868 +01:00 [INF] HTTP POST /Products/Create started. RequestId: c6ef2d11-c02f-427d-aa60-63f0a1633960
+2026-09-02 16:09:26.143 +01:00 [INF] HTTP POST /Products/Create completed 302 in 1274ms. RequestId: c6ef2d11-c02f-427d-aa60-63f0a1633960
+2026-09-02 16:09:26.217 +01:00 [INF] HTTP GET /Products started. RequestId: 426045da-490a-4741-a9fc-4949c2ecc4ef
+2026-09-02 16:09:26.255 +01:00 [INF] HTTP GET /Products completed 200 in 37ms. RequestId: 426045da-490a-4741-a9fc-4949c2ecc4ef
+2026-09-02 16:09:28.284 +01:00 [INF] HTTP GET /Products/Create started. RequestId: d4e99cae-90b6-4740-8df0-1752d7f39dde
+2026-09-02 16:09:28.334 +01:00 [INF] HTTP GET /Products/Create completed 200 in 50ms. RequestId: d4e99cae-90b6-4740-8df0-1752d7f39dde
+2026-09-02 16:10:14.601 +01:00 [INF] HTTP POST /Products/Create started. RequestId: 8a53d929-3b05-4117-bdd7-00f044ec5cc6
+2026-09-02 16:10:15.370 +01:00 [INF] HTTP POST /Products/Create completed 302 in 768ms. RequestId: 8a53d929-3b05-4117-bdd7-00f044ec5cc6
+2026-09-02 16:10:15.378 +01:00 [INF] HTTP GET /Products started. RequestId: bab6c942-7440-4022-8d13-2a9eb61fd3a7
+2026-09-02 16:10:15.437 +01:00 [INF] HTTP GET /Products completed 200 in 58ms. RequestId: bab6c942-7440-4022-8d13-2a9eb61fd3a7
+2026-09-02 16:10:17.354 +01:00 [INF] HTTP GET /Products/Create started. RequestId: e439e691-2b02-404c-a09b-3284ef078d7c
+2026-09-02 16:10:17.389 +01:00 [INF] HTTP GET /Products/Create completed 200 in 34ms. RequestId: e439e691-2b02-404c-a09b-3284ef078d7c
+2026-09-02 16:10:46.717 +01:00 [INF] HTTP POST /Products/Create started. RequestId: c9f8d769-93dc-46dd-97ac-98f39f35efb4
+2026-09-02 16:10:46.950 +01:00 [INF] HTTP POST /Products/Create completed 302 in 232ms. RequestId: c9f8d769-93dc-46dd-97ac-98f39f35efb4
+2026-09-02 16:10:47.248 +01:00 [INF] HTTP GET /Products started. RequestId: 20843326-9f35-4cae-ac38-60127108b945
+2026-09-02 16:10:47.276 +01:00 [INF] HTTP GET /Products completed 200 in 28ms. RequestId: 20843326-9f35-4cae-ac38-60127108b945
+2026-09-02 16:10:48.734 +01:00 [INF] HTTP GET /Sales started. RequestId: 36e79b04-93c3-428e-a72a-41e581bc8aca
+2026-09-02 16:10:48.763 +01:00 [INF] HTTP GET /Sales completed 200 in 29ms. RequestId: 36e79b04-93c3-428e-a72a-41e581bc8aca
+2026-09-02 16:10:51.014 +01:00 [INF] HTTP GET / started. RequestId: 6e9ebb68-516f-4c4d-b6ee-be687e00ae1c
+2026-09-02 16:10:51.028 +01:00 [INF] HTTP GET / completed 302 in 13ms. RequestId: 6e9ebb68-516f-4c4d-b6ee-be687e00ae1c
+2026-09-02 16:10:51.056 +01:00 [INF] HTTP GET /Home started. RequestId: 44de9021-de78-46ef-badb-a1403060dd9a
+2026-09-02 16:10:51.143 +01:00 [INF] HTTP GET /Home completed 200 in 86ms. RequestId: 44de9021-de78-46ef-badb-a1403060dd9a
+2026-09-02 16:10:52.732 +01:00 [INF] HTTP GET /Products started. RequestId: 1a01c9ef-be40-4a09-9290-5526e9a455bf
+2026-09-02 16:10:52.785 +01:00 [INF] HTTP GET /Products completed 200 in 53ms. RequestId: 1a01c9ef-be40-4a09-9290-5526e9a455bf
+2026-09-02 16:10:54.413 +01:00 [INF] HTTP GET /Purchases started. RequestId: fa717ef4-6bf6-4741-8754-7cc249a6ec03
+2026-09-02 16:10:54.592 +01:00 [INF] HTTP GET /Purchases completed 200 in 178ms. RequestId: fa717ef4-6bf6-4741-8754-7cc249a6ec03
+2026-09-02 16:10:55.390 +01:00 [INF] HTTP GET /Stock started. RequestId: 3556c31b-7f35-4506-b90a-e2b88635c27a
+2026-09-02 16:10:55.406 +01:00 [INF] HTTP GET /Stock completed 200 in 16ms. RequestId: 3556c31b-7f35-4506-b90a-e2b88635c27a
+2026-09-02 16:10:57.230 +01:00 [INF] HTTP GET /Suppliers started. RequestId: a8e7fed7-f9e3-42e8-9ffb-7ccafc3e86cc
+2026-09-02 16:10:57.271 +01:00 [INF] HTTP GET /Suppliers completed 200 in 40ms. RequestId: a8e7fed7-f9e3-42e8-9ffb-7ccafc3e86cc
+2026-09-02 16:10:58.582 +01:00 [INF] HTTP GET /Stock started. RequestId: 6da04a63-e6d9-40ee-b6a6-feee27cc5d4e
+2026-09-02 16:10:58.610 +01:00 [INF] HTTP GET /Stock completed 200 in 28ms. RequestId: 6da04a63-e6d9-40ee-b6a6-feee27cc5d4e
+2026-09-02 16:11:00.282 +01:00 [INF] HTTP GET /Stock/Store started. RequestId: 82692e2c-898b-4518-b893-deceb91f2be6
+2026-09-02 16:11:00.307 +01:00 [INF] HTTP GET /Stock/Store completed 200 in 25ms. RequestId: 82692e2c-898b-4518-b893-deceb91f2be6
+2026-09-02 16:11:02.131 +01:00 [INF] HTTP GET /Stock started. RequestId: 028b7582-e23d-45d6-b2f4-a297631ae7a9
+2026-09-02 16:11:02.158 +01:00 [INF] HTTP GET /Stock completed 200 in 27ms. RequestId: 028b7582-e23d-45d6-b2f4-a297631ae7a9
+2026-09-02 16:11:03.046 +01:00 [INF] HTTP GET /Stock/Shelf started. RequestId: 15025ecf-0393-4b37-9dab-0532965f1343
+2026-09-02 16:11:03.123 +01:00 [INF] HTTP GET /Stock/Shelf completed 200 in 76ms. RequestId: 15025ecf-0393-4b37-9dab-0532965f1343
+2026-09-02 16:11:04.523 +01:00 [INF] HTTP GET /Stock started. RequestId: 6cab6cff-4fdd-40da-9c01-efe650cd3277
+2026-09-02 16:11:04.548 +01:00 [INF] HTTP GET /Stock completed 200 in 24ms. RequestId: 6cab6cff-4fdd-40da-9c01-efe650cd3277
+2026-09-02 16:11:07.865 +01:00 [INF] HTTP POST /Account/Logout started. RequestId: ddc1e5a4-03d6-47b8-a810-8ea6c6cf8f9d
+2026-09-02 16:11:07.902 +01:00 [INF] HTTP POST /Account/Logout completed 302 in 37ms. RequestId: ddc1e5a4-03d6-47b8-a810-8ea6c6cf8f9d
+2026-09-02 16:11:07.931 +01:00 [INF] HTTP GET /Account/Login started. RequestId: b1db10ae-64fc-4a27-b32f-725072758a5b
+2026-09-02 16:11:07.937 +01:00 [INF] HTTP GET /Account/Login completed 200 in 6ms. RequestId: b1db10ae-64fc-4a27-b32f-725072758a5b
+2026-09-02 16:11:10.262 +01:00 [INF] HTTP POST /Account/Login started. RequestId: 9891cb11-6f0e-4925-b9c3-379e3e602fb1
+2026-09-02 16:11:10.279 +01:00 [INF] HTTP POST /Account/Login completed 302 in 16ms. RequestId: 9891cb11-6f0e-4925-b9c3-379e3e602fb1
+2026-09-02 16:11:10.322 +01:00 [INF] HTTP GET /Home started. RequestId: 0a497a12-c0ba-4fa3-aa69-af2f1dc72a3a
+2026-09-02 16:11:10.371 +01:00 [INF] HTTP GET /Home completed 200 in 49ms. RequestId: 0a497a12-c0ba-4fa3-aa69-af2f1dc72a3a
+2026-09-02 16:11:13.255 +01:00 [INF] HTTP GET /Products started. RequestId: c606214d-fbc7-4ad3-ba36-aca333b4b8d0
+2026-09-02 16:11:13.306 +01:00 [INF] HTTP GET /Products completed 200 in 51ms. RequestId: c606214d-fbc7-4ad3-ba36-aca333b4b8d0
+2026-09-02 16:11:19.853 +01:00 [INF] HTTP GET /Products/Details/3 started. RequestId: c7f2a9ab-133a-478e-89d3-701f9ee14bec
+2026-09-02 16:11:20.110 +01:00 [INF] HTTP GET /Products/Details/3 completed 200 in 257ms. RequestId: c7f2a9ab-133a-478e-89d3-701f9ee14bec
+2026-09-02 16:11:30.577 +01:00 [INF] HTTP GET /Stock started. RequestId: ea734ec7-6393-4ef2-a461-84b535e6d2b4
+2026-09-02 16:11:30.610 +01:00 [INF] HTTP GET /Stock completed 200 in 33ms. RequestId: ea734ec7-6393-4ef2-a461-84b535e6d2b4

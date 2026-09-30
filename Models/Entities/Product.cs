@@ -35,9 +35,6 @@ public class Product : BaseEntity
     [Column(TypeName = "decimal(18,2)")]
     public decimal SalesPrice { get; set; }
 
-    [Column(TypeName = "decimal(5,2)")]
-    public decimal TaxRate { get; set; } = 7.5m;
-
     public int MinimumStock { get; set; } = 10;
 
     public bool IsActive { get; set; } = true;

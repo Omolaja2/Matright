@@ -70,6 +70,26 @@ public class ReportsService : IReportsService
             .Take(10)
             .ToListAsync();
 
+        var products = await _context.Products
+            .Include(p => p.Category)
+            .Include(p => p.Stock)
+            .Where(p => p.IsActive && !p.IsDeleted && p.StoreId == storeId)
+            .OrderBy(p => p.Name)
+            .Select(p => new DashboardProduct
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Barcode = p.Barcode,
+                ImageUrl = p.ImageUrl,
+                CategoryName = p.Category.Name,
+                SalesPrice = p.SalesPrice,
+                TotalStock = p.Stock != null ? p.Stock.StoreQuantity + p.Stock.ShelfQuantity : 0,
+                MinimumStock = p.MinimumStock
+            })
+            .ToListAsync();
+
+        var recentSales = await GetRecentSalesAsync(storeId, 10);
+
         return new DashboardViewModel
         {
             TodaySales = todaySales,
@@ -81,7 +101,9 @@ public class ReportsService : IReportsService
             LowStockCount = lowStockCount,
             ExpiringCount = expiringCount,
             UnreadNotificationCount = unreadNotifications,
-            TopSellingProducts = topSellingProducts
+            TopSellingProducts = topSellingProducts,
+            Products = products,
+            RecentSales = recentSales
         };
     }
 
@@ -123,5 +145,26 @@ public class ReportsService : IReportsService
             TotalExpenses = totalExpenses,
             ExpenseBreakdown = expenseBreakdown
         };
+    }
+
+    public async Task<List<RecentSale>> GetRecentSalesAsync(int storeId, int count = 10)
+    {
+        return await _context.Sales
+            .AsNoTracking()
+            .Where(s => !s.IsDeleted && s.StoreId == storeId)
+            .OrderByDescending(s => s.SaleDate)
+            .Take(count)
+            .Select(s => new RecentSale
+            {
+                Id = s.Id,
+                InvoiceNumber = s.InvoiceNumber,
+                SaleDate = s.SaleDate,
+                ItemCount = s.SaleItems.Count,
+                SubTotal = s.SubTotal,
+                TaxAmount = s.TaxAmount,
+                TotalAmount = s.TotalAmount,
+                PaymentMethod = s.PaymentMethod
+            })
+            .ToListAsync();
     }
 }

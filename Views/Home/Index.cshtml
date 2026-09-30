@@ -46,6 +46,149 @@
     </div>
 </div>
 
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h3><i class="fas fa-history"></i> Sales History</h3>
+        <a asp-controller="Sales" asp-action="Index" class="btn btn-outline btn-sm">
+            View All Sales
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="sales-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px;">
+            <div class="summary-card">
+                <span class="summary-label">Total Sales</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Sum(s => s.TotalAmount))</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Transactions</span>
+                <span class="summary-value">@Model.RecentSales.Count</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Avg. Transaction</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Any() ? Model.RecentSales.Average(s => s.TotalAmount) : 0)</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Total Tax</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Sum(s => s.TaxAmount))</span>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Sub Total</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentSales.Any())
+                    {
+                        @foreach (var sale in Model.RecentSales)
+                        {
+                            <tr>
+                                <td><strong>@sale.InvoiceNumber</strong></td>
+                                <td>@sale.SaleDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>@sale.ItemCount</td>
+                                <td>@CurrencyHelper.FormatCurrency(sale.SubTotal)</td>
+                                <td>@CurrencyHelper.FormatCurrency(sale.TaxAmount)</td>
+                                <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
+                                <td><span class="badge badge-info">@sale.PaymentMethod</span></td>
+                                <td>
+                                    <a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="btn btn-outline btn-sm" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                <p>No sales found. Start selling to see history.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h3><i class="fas fa-boxes-stacked"></i> Products</h3>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline btn-sm">
+            View All Products
+        </a>
+    </div>
+    <div class="card-body">
+        @if (Model.Products.Any())
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-card">
+                        <a class="product-card-link" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+                            <div class="product-thumb">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" />
+                                }
+                                else
+                                {
+                                    <span class="product-initial">@product.Name.Substring(0, Math.Min(2, product.Name.Length)).ToUpper()</span>
+                                }
+                                @if (product.TotalStock <= 0)
+                                {
+                                    <span class="product-stock-badge out">Out of Stock</span>
+                                }
+                                else if (product.TotalStock <= product.MinimumStock)
+                                {
+                                    <span class="product-stock-badge low">@product.TotalStock left</span>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <h4>@product.Name</h4>
+                                <span class="product-category">@product.CategoryName</span>
+                                <div class="product-price">@CurrencyHelper.FormatCurrency(product.SalesPrice)</div>
+                            </div>
+                        </a>
+                        <div class="product-actions">
+                            @if (product.TotalStock > product.MinimumStock)
+                            {
+                                <a asp-controller="Sales" asp-action="POS" class="btn btn-accent btn-sm" title="Sell">
+                                    <i class="fas fa-cash-register"></i> Sell
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="btn btn-danger btn-sm" title="Out of Stock">
+                                    <i class="fas fa-times"></i> Unavailable
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-boxes-stacked"></i>
+                <h3>No products available</h3>
+                <p>Add products to start selling.</p>
+            </div>
+        }
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
         <h3>Top Selling Products</h3>
@@ -86,3 +229,25 @@
         </table>
     </div>
 </div>
+
+<style>
+.summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+}
+.summary-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+.summary-value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+}
+</style>

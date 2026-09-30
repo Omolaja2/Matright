@@ -25,9 +25,6 @@ public class ProductsController : BaseController
     private async Task<SelectList> GetCategoriesSelectList(int storeId) =>
         new(await _context.Categories.Where(c => c.StoreId == storeId).ToListAsync(), "Id", "Name");
 
-    private async Task<SelectList> GetSuppliersSelectList(int storeId) =>
-        new(await _context.Suppliers.Where(s => s.StoreId == storeId).ToListAsync(), "Id", "Name");
-
     public async Task<IActionResult> Index(string? search, int? categoryId, int? supplierId, int page = 1)
     {
         var storeId = User.GetStoreId();
@@ -35,7 +32,6 @@ public class ProductsController : BaseController
 
         var model = await _productService.GetAllProductsAsync(storeId.Value, search, categoryId, supplierId, page);
         ViewBag.Categories = await GetCategoriesSelectList(storeId.Value);
-        ViewBag.Suppliers = await GetSuppliersSelectList(storeId.Value);
         return View(model);
     }
 
@@ -57,8 +53,7 @@ public class ProductsController : BaseController
 
         var model = new ProductViewModel
         {
-            Categories = await GetCategoriesSelectList(storeId.Value),
-            Suppliers = await GetSuppliersSelectList(storeId.Value)
+            Categories = await GetCategoriesSelectList(storeId.Value)
         };
         return View(model);
     }
@@ -74,7 +69,6 @@ public class ProductsController : BaseController
         if (!ModelState.IsValid)
         {
             model.Categories = await GetCategoriesSelectList(storeId.Value);
-            model.Suppliers = await GetSuppliersSelectList(storeId.Value);
             return View(model);
         }
 
@@ -96,18 +90,14 @@ public class ProductsController : BaseController
         {
             Id = product.Id,
             Name = product.Name,
-            Barcode = product.Barcode,
             Description = product.Description,
             CategoryId = product.CategoryId,
-            SupplierId = product.SupplierId,
             CostPrice = product.CostPrice,
             SalesPrice = product.SalesPrice,
-            TaxRate = product.TaxRate,
             MinimumStock = product.MinimumStock,
             ImageUrl = product.ImageUrl,
             IsActive = product.IsActive,
-            Categories = await GetCategoriesSelectList(storeId.Value),
-            Suppliers = await GetSuppliersSelectList(storeId.Value)
+            Categories = await GetCategoriesSelectList(storeId.Value)
         };
 
         return View(model);
@@ -124,7 +114,6 @@ public class ProductsController : BaseController
         if (!ModelState.IsValid)
         {
             model.Categories = await GetCategoriesSelectList(storeId.Value);
-            model.Suppliers = await GetSuppliersSelectList(storeId.Value);
             return View(model);
         }
 
@@ -152,7 +141,46 @@ public class ProductsController : BaseController
         var storeId = User.GetStoreId();
         if (!storeId.HasValue) return Json(Array.Empty<object>());
 
-        var products = await _productService.SearchProductsAsync(q, storeId.Value);
-        return Json(products.Select(p => new { p.Id, p.Name, p.Barcode, SalesPrice = p.SalesPrice, p.CostPrice, p.TaxRate, p.ImageUrl }));
+        // If query is empty, return top 20 active products with stock
+        if (string.IsNullOrWhiteSpace(q))
+        {
+            var products = await _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.Stock)
+                .Where(p => p.IsActive && p.StoreId == storeId.Value)
+                .OrderBy(p => p.Name)
+                .Take(20)
+                .Select(p => new 
+                {
+                    p.Id,
+                    p.Name,
+                    p.Barcode,
+                    p.ImageUrl,
+                    SalesPrice = p.SalesPrice,
+                    p.CostPrice,
+                    Category = p.Category.Name,
+                    StoreQuantity = p.Stock.StoreQuantity,
+                    ShelfQuantity = p.Stock.ShelfQuantity,
+                    ExpirationDate = p.Stock.ExpirationDate,
+                    MinimumStock = p.MinimumStock
+                })
+                .ToListAsync();
+            return Json(products);
+        }
+
+        var searchProducts = await _productService.SearchProductsAsync(q, storeId.Value);
+        return Json(searchProducts.Select(p => new { 
+            p.Id, 
+            p.Name, 
+            p.Barcode, 
+            p.ImageUrl, 
+            SalesPrice = p.SalesPrice, 
+            p.CostPrice, 
+            Category = p.Category?.Name,
+            StoreQuantity = p.Stock?.StoreQuantity ?? 0,
+            ShelfQuantity = p.Stock?.ShelfQuantity ?? 0,
+            ExpirationDate = p.Stock?.ExpirationDate,
+            MinimumStock = p.MinimumStock
+        }));
     }
 }

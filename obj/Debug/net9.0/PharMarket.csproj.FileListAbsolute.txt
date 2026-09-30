@@ -143,7 +143,6 @@ C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\rjsmcshtml.dswa.cache.json
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\scopedcss\bundle\PharMarket.styles.css
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\scopedcss\projectbundle\PharMarket.bundle.scp.css
-C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\compressed\ia5s3hqo8z-{0}-4k6twko8cf-4k6twko8cf.gz
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\compressed\9z3a00l40a-{0}-o7db38zqb3-o7db38zqb3.gz
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\compressed\h8r7kj15gc-{0}-naari6uhgs-naari6uhgs.gz
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\compressed\pfzw1uhn6t-{0}-61n19gt1b8-61n19gt1b8.gz
@@ -222,3 +221,4 @@ C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\refint\PharMarket.dll
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\PharMarket.pdb
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\PharMarket.genruntimeconfig.cache
 C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\ref\PharMarket.dll
+C:\Users\USER\Desktop\Matright\obj\Debug\net9.0\compressed\ia5s3hqo8z-{0}-cs4w66y6wv-cs4w66y6wv.gz

@@ -27,7 +27,6 @@ public class SalesService : ISalesService
         try
         {
             decimal subTotal = 0;
-            decimal taxAmount = 0;
 
             var saleItems = new List<SaleItem>();
 
@@ -42,10 +41,8 @@ public class SalesService : ISalesService
                     throw new BadRequestException($"Insufficient stock for {product.Name}.");
 
                 var itemTotal = item.UnitPrice * item.Quantity;
-                var itemTax = itemTotal * product.TaxRate / 100;
 
                 subTotal += itemTotal;
-                taxAmount += itemTax;
 
                 saleItems.Add(new SaleItem
                 {
@@ -94,7 +91,7 @@ public class SalesService : ISalesService
                 }
             }
 
-            var totalAmount = subTotal + taxAmount;
+            var totalAmount = subTotal;
             var change = model.PaymentMethod == PaymentMethod.Cash
                 ? Math.Max(0, model.AmountPaid - totalAmount)
                 : 0;
@@ -104,7 +101,7 @@ public class SalesService : ISalesService
                 InvoiceNumber = GenerateInvoiceNumber(),
                 SaleDate = DateTime.UtcNow,
                 SubTotal = subTotal,
-                TaxAmount = taxAmount,
+                TaxAmount = 0,
                 TotalAmount = totalAmount,
                 PaymentMethod = model.PaymentMethod,
                 AmountPaid = model.AmountPaid,
@@ -141,7 +138,7 @@ public class SalesService : ISalesService
         }
     }
 
-    public async Task<SalesReportViewModel> GetSalesReportAsync(int storeId, DateTime? startDate, DateTime? endDate, PaymentMethod? paymentMethod)
+    public async Task<SalesReportViewModel> GetSalesReportAsync(int storeId, DateTime? startDate, DateTime? endDate, PaymentMethod? paymentMethod, int? userId = null)
     {
         var query = _context.Sales
             .AsNoTracking()
@@ -156,10 +153,14 @@ public class SalesService : ISalesService
         if (paymentMethod.HasValue)
             query = query.Where(s => s.PaymentMethod == paymentMethod.Value);
 
+        if (userId.HasValue)
+            query = query.Where(s => s.UserId == userId.Value);
+
         var sales = await query
             .OrderByDescending(s => s.SaleDate)
             .Select(s => new SalesReportItem
             {
+                Id = s.Id,
                 InvoiceNumber = s.InvoiceNumber,
                 SaleDate = s.SaleDate,
                 SubTotal = s.SubTotal,
@@ -176,6 +177,7 @@ public class SalesService : ISalesService
             StartDate = startDate,
             EndDate = endDate,
             PaymentMethodFilter = paymentMethod,
+            UserIdFilter = userId,
             Sales = sales
         };
     }
