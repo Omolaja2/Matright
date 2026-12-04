@@ -81,6 +81,7 @@ public class StoreController : BaseController
         return RedirectToAction("Index", "Home");
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Settings()
     {
         var storeId = User.GetStoreId();
@@ -96,7 +97,7 @@ public class StoreController : BaseController
             Name = store.Name,
             Address = store.Address,
             Description = store.Description,
-            OwnerName = store.OwnerName,
+            OwnerName = store.OwnerName ?? string.Empty,
             OwnerPosition = store.OwnerPosition,
             Phone = store.Phone,
             Email = store.Email
@@ -107,6 +108,7 @@ public class StoreController : BaseController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Settings(StoreViewModel model)
     {
         if (!ModelState.IsValid)

@@ -1,0 +1,79 @@
+@model StoreViewModel
+@{
+    ViewData["Title"] = "Store Settings";
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-cog"></i> Store Settings</h1>
+        <p>Manage your store information</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Settings" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Name">Store Name <span class="required">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. John's Electronics" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Phone">Phone Number</label>
+                    <input asp-for="Phone" class="form-control" placeholder="e.g. 08012345678" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Address">Business Address</label>
+                <input asp-for="Address" class="form-control" placeholder="e.g. 123 Main Street, Lagos" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="OwnerName">Owner / CEO Name <span class="required">*</span></label>
+                    <input asp-for="OwnerName" class="form-control" placeholder="Full name" />
+                    <span asp-validation-for="OwnerName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="OwnerPosition">Position / Title</label>
+                    <input asp-for="OwnerPosition" class="form-control" placeholder="e.g. CEO" />
+                    <span asp-validation-for="OwnerPosition" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Email">Business Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="e.g. info@business.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description">What does your business sell? (optional)</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="e.g. Electronics, groceries, pharmaceuticals, etc."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="btn-group" style="margin-top: 24px;">
+                <button type="submit" class="btn btn-accent">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                <a asp-action="Index" asp-controller="Home" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

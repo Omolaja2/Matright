@@ -9,9 +9,12 @@
         <p>Product details and stock information.</p>
     </div>
     <div class="btn-group">
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
-            <i class="fas fa-pen"></i> Edit
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="fas fa-pen"></i> Edit
+            </a>
+        }
         <a asp-action="Index" class="btn btn-outline">
             <i class="fas fa-arrow-left"></i> Back to List
         </a>
@@ -65,10 +68,6 @@
                     <tr>
                         <td style="font-weight: 600;">Profit Margin</td>
                         <td>@CurrencyHelper.FormatPercentage(Model.ProfitMargin)</td>
-                    </tr>
-                    <tr>
-                        <td style="font-weight: 600;">Tax Rate</td>
-                        <td>@CurrencyHelper.FormatPercentage(Model.TaxRate)</td>
                     </tr>
                     <tr>
                         <td style="font-weight: 600;">Minimum Stock</td>

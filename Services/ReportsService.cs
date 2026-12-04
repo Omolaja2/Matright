@@ -15,9 +15,10 @@ public class ReportsService : IReportsService
         _context = context;
     }
 
-    public async Task<DashboardViewModel> GetDashboardDataAsync(int storeId)
+    public async Task<DashboardViewModel> GetDashboardDataAsync(int storeId, DateTime? salesDate = null)
     {
         var today = DateTime.UtcNow.Date;
+        var selectedDate = (salesDate ?? today).Date;
         var weekStart = today.AddDays(-7);
         var monthStart = today.AddMonths(-1);
 
@@ -70,6 +71,26 @@ public class ReportsService : IReportsService
             .Take(10)
             .ToListAsync();
 
+        var products = await _context.Products
+            .Include(p => p.Category)
+            .Include(p => p.Stock)
+            .Where(p => p.IsActive && !p.IsDeleted && p.StoreId == storeId)
+            .OrderBy(p => p.Name)
+            .Select(p => new DashboardProduct
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Barcode = p.Barcode,
+                ImageUrl = p.ImageUrl,
+                CategoryName = p.Category.Name,
+                SalesPrice = p.SalesPrice,
+                TotalStock = p.Stock != null ? p.Stock.StoreQuantity + p.Stock.ShelfQuantity : 0,
+                MinimumStock = p.MinimumStock
+            })
+            .ToListAsync();
+
+        var recentSales = await GetRecentSalesAsync(storeId, selectedDate, 10);
+
         return new DashboardViewModel
         {
             TodaySales = todaySales,
@@ -81,7 +102,10 @@ public class ReportsService : IReportsService
             LowStockCount = lowStockCount,
             ExpiringCount = expiringCount,
             UnreadNotificationCount = unreadNotifications,
-            TopSellingProducts = topSellingProducts
+            TopSellingProducts = topSellingProducts,
+            Products = products,
+            SalesDate = selectedDate,
+            RecentSales = recentSales
         };
     }
 
@@ -123,5 +147,40 @@ public class ReportsService : IReportsService
             TotalExpenses = totalExpenses,
             ExpenseBreakdown = expenseBreakdown
         };
+    }
+
+    public async Task<List<RecentSale>> GetRecentSalesAsync(int storeId, DateTime? date = null, int count = 10)
+    {
+        var query = _context.Sales
+            .AsNoTracking()
+            .Include(s => s.User)
+            .Include(s => s.SaleItems).ThenInclude(si => si.Product)
+            .Where(s => !s.IsDeleted && s.StoreId == storeId);
+
+        if (date.HasValue)
+        {
+            var start = date.Value.Date;
+            query = query.Where(s => s.SaleDate >= start && s.SaleDate < start.AddDays(1));
+        }
+
+        var sales = await query
+            .OrderByDescending(s => s.SaleDate)
+            .Take(count)
+            .ToListAsync();
+
+        return sales.Select(s => new RecentSale
+        {
+            Id = s.Id,
+            InvoiceNumber = s.InvoiceNumber,
+            SaleDate = s.SaleDate,
+            ItemCount = s.SaleItems.Count,
+            SubTotal = s.SubTotal,
+            TaxAmount = s.TaxAmount,
+            TotalAmount = s.TotalAmount,
+            PaymentMethod = s.PaymentMethod,
+            UserId = s.UserId,
+            StaffName = s.User?.FullName ?? s.CashierName ?? "Unknown",
+            ProductNames = string.Join(", ", s.SaleItems.Select(si => si.Product.Name))
+        }).ToList();
     }
 }

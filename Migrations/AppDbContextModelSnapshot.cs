@@ -59,7 +59,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Capital", (string)null);
+                    b.ToTable("Capital");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Category", b =>
@@ -95,13 +95,13 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(1007),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9951),
                             Description = "General products",
                             IsDeleted = false,
                             Name = "General",
@@ -110,7 +110,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(1013),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9965),
                             Description = "Electronic devices and accessories",
                             IsDeleted = false,
                             Name = "Electronics",
@@ -119,7 +119,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(1016),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9968),
                             Description = "Food and grocery items",
                             IsDeleted = false,
                             Name = "Groceries",
@@ -128,7 +128,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(1018),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9972),
                             Description = "Household essentials",
                             IsDeleted = false,
                             Name = "Household",
@@ -137,7 +137,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(1019),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9975),
                             Description = "Personal hygiene products",
                             IsDeleted = false,
                             Name = "Personal Care",
@@ -192,7 +192,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Expenses", (string)null);
+                    b.ToTable("Expenses");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Notification", b =>
@@ -242,7 +242,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Product", b =>
@@ -269,9 +269,6 @@ namespace PharMarket.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
-
-                    b.Property<DateTime?>("ExpirationDate")
-                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
@@ -317,7 +314,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Purchase", b =>
@@ -366,7 +363,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Purchases", (string)null);
+                    b.ToTable("Purchases");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.PurchaseItem", b =>
@@ -410,7 +407,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("PurchaseId");
 
-                    b.ToTable("PurchaseItems", (string)null);
+                    b.ToTable("PurchaseItems");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Sale", b =>
@@ -475,7 +472,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Sales", (string)null);
+                    b.ToTable("Sales");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.SaleItem", b =>
@@ -519,7 +516,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("SaleId");
 
-                    b.ToTable("SaleItems", (string)null);
+                    b.ToTable("SaleItems");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Stock", b =>
@@ -556,7 +553,7 @@ namespace PharMarket.Migrations
                     b.HasIndex("ProductId")
                         .IsUnique();
 
-                    b.ToTable("Stock", (string)null);
+                    b.ToTable("Stock");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Store", b =>
@@ -617,13 +614,13 @@ namespace PharMarket.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Stores", (string)null);
+                    b.ToTable("Stores");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 501, DateTimeKind.Utc).AddTicks(610),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 14, DateTimeKind.Utc).AddTicks(8333),
                             IsActive = true,
                             IsDeleted = false,
                             Name = "Default Store"
@@ -675,7 +672,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Suppliers", (string)null);
+                    b.ToTable("Suppliers");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.TaxSetting", b =>
@@ -713,13 +710,13 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("TaxSettings", (string)null);
+                    b.ToTable("TaxSettings");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 7, 20, 10, 51, 45, 502, DateTimeKind.Utc).AddTicks(3882),
+                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 17, DateTimeKind.Utc).AddTicks(5012),
                             IsDeleted = false,
                             IsEnabled = true,
                             StoreId = 1,
@@ -777,7 +774,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Transactions", (string)null);
+                    b.ToTable("Transactions");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.User", b =>
@@ -795,6 +792,9 @@ namespace PharMarket.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<string>("EncryptedPassword")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -830,7 +830,7 @@ namespace PharMarket.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("PharMarket.Models.Entities.Capital", b =>

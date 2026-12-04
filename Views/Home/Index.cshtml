@@ -1,6 +1,9 @@
 ﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    var groupSalesByStaff = User.IsInRole("Admin");
+    var dashboardColumns = groupSalesByStaff ? 10 : 9;
+    var staffSalesGroups = Model.RecentSales.GroupBy(s => s.UserId).ToList();
 }
 
 <div class="page-header">
@@ -14,22 +17,22 @@
     <div class="stat-card">
         <div class="stat-icon blue"><i class="fas fa-cash-register"></i></div>
         <span class="stat-label">Today's Sales</span>
-        <span class="stat-value" data-count-up data-prefix="₦" data-value="@Model.TodaySales" data-decimals="2">₦0.00</span>
+        <span class="stat-value">@CurrencyHelper.FormatCurrency(Model.TodaySales)</span>
     </div>
     <div class="stat-card">
         <div class="stat-icon green"><i class="fas fa-chart-line"></i></div>
         <span class="stat-label">Monthly Sales</span>
-        <span class="stat-value" data-count-up data-prefix="₦" data-value="@Model.MonthlySales" data-decimals="2">₦0.00</span>
+        <span class="stat-value">@CurrencyHelper.FormatCurrency(Model.MonthlySales)</span>
     </div>
     <div class="stat-card">
         <div class="stat-icon purple"><i class="fas fa-boxes-stacked"></i></div>
         <span class="stat-label">Total Products</span>
-        <span class="stat-value" data-count-up data-value="@Model.TotalProducts">0</span>
+        <span class="stat-value">@Model.TotalProducts</span>
     </div>
     <div class="stat-card">
         <div class="stat-icon yellow"><i class="fas fa-exclamation-triangle"></i></div>
         <span class="stat-label">Low Stock Alerts</span>
-        <span class="stat-value" data-count-up data-value="@Model.LowStockCount">0</span>
+        <span class="stat-value">@Model.LowStockCount</span>
         @if (Model.LowStockCount > 0)
         {
             <span class="stat-change down">Needs attention</span>
@@ -38,37 +41,207 @@
     <div class="stat-card">
         <div class="stat-icon red"><i class="fas fa-clock"></i></div>
         <span class="stat-label">Expiring Soon</span>
-        <span class="stat-value" data-count-up data-value="@Model.ExpiringCount">0</span>
+        <span class="stat-value">@Model.ExpiringCount</span>
         @if (Model.ExpiringCount > 0)
         {
             <span class="stat-change down">Within 30 days</span>
         }
     </div>
-    <div class="stat-card" style="@(Model.OutOfStockCount > 0 ? "border-color:var(--danger);" : "")">
-        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
-        <span class="stat-label">Out of Stock</span>
-        <span class="stat-value" data-count-up data-value="@Model.OutOfStockCount">0</span>
-        @if (Model.OutOfStockCount > 0)
-        {
-            <span class="stat-change down">Critical - needs restock</span>
-        }
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h3><i class="fas fa-history"></i> Sales History</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <form method="get" asp-controller="Home" asp-action="Index" style="display:flex;align-items:center;gap:6px;">
+                <input type="date" name="salesDate" class="form-control" style="width:150px;" value="@Model.SalesDate.ToString("yyyy-MM-dd")" />
+                <button type="submit" class="btn btn-outline btn-sm">View Day</button>
+            </form>
+            <a asp-controller="Sales" asp-action="Index" class="btn btn-outline btn-sm">
+                View All Sales
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="sales-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px;">
+            <div class="summary-card">
+                <span class="summary-label">Total Sales</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Sum(s => s.TotalAmount))</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Transactions</span>
+                <span class="summary-value">@Model.RecentSales.Count</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Avg. Transaction</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Any() ? Model.RecentSales.Average(s => s.TotalAmount) : 0)</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Total Tax</span>
+                <span class="summary-value">@CurrencyHelper.FormatCurrency(Model.RecentSales.Sum(s => s.TaxAmount))</span>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Product(s)</th>
+                        @if (groupSalesByStaff)
+                        {
+                            <th>Staff</th>
+                        }
+                        <th>Items</th>
+                        <th>Sub Total</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.RecentSales.Any())
+                    {
+                        <tr>
+                            <td colspan="@dashboardColumns" class="empty-state">
+                                @if (Model.SalesDate.Date == DateTime.UtcNow.Date)
+                                {
+                                    <p>No sales yet today</p>
+                                }
+                                else
+                                {
+                                    <p>No sales on @Model.SalesDate.ToString("MMMM d, yyyy")</p>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else if (groupSalesByStaff)
+                    {
+                        @foreach (var group in staffSalesGroups)
+                        {
+                            <tr style="background:var(--bg);">
+                                <td colspan="@dashboardColumns" style="padding:10px 16px;font-weight:700;">
+                                    <i class="fas fa-user-circle"></i> @group.First().StaffName
+                                    <span style="font-weight:400;color:var(--text-muted);margin-left:12px;">@group.Count() transactions &middot; @CurrencyHelper.FormatCurrency(group.Sum(s => s.TotalAmount))</span>
+                                </td>
+                            </tr>
+                            @foreach (var sale in group)
+                            {
+                                <tr>
+                                    <td><strong>@sale.InvoiceNumber</strong></td>
+                                    <td>@sale.SaleDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                    <td>@sale.ProductNames</td>
+                                    <td>@sale.StaffName</td>
+                                    <td>@sale.ItemCount</td>
+                                    <td>@CurrencyHelper.FormatCurrency(sale.SubTotal)</td>
+                                    <td>@CurrencyHelper.FormatCurrency(sale.TaxAmount)</td>
+                                    <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
+                                    <td><span class="badge badge-info">@sale.PaymentMethod</span></td>
+                                    <td>
+                                        <a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="btn btn-outline btn-sm" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var sale in Model.RecentSales)
+                        {
+                            <tr>
+                                <td><strong>@sale.InvoiceNumber</strong></td>
+                                <td>@sale.SaleDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>@sale.ProductNames</td>
+                                <td>@sale.ItemCount</td>
+                                <td>@CurrencyHelper.FormatCurrency(sale.SubTotal)</td>
+                                <td>@CurrencyHelper.FormatCurrency(sale.TaxAmount)</td>
+                                <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
+                                <td><span class="badge badge-info">@sale.PaymentMethod</span></td>
+                                <td>
+                                    <a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="btn btn-outline btn-sm" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-@if (Model.OutOfStockCount > 0)
-{
-    <div class="card" style="border-left:4px solid var(--danger);margin-bottom:20px;">
-        <div class="card-header" style="background:#fef2f2;">
-            <h3 style="color:var(--danger);"><i class="fas fa-exclamation-circle"></i> Out of Stock Products</h3>
-        </div>
-        <div class="card-body">
-            <p style="color:var(--text-muted);font-size:13px;margin-bottom:0;">
-                @Model.OutOfStockCount product(s) have zero stock and need immediate restocking.
-                <a href="/Stock/LowStock" style="color:var(--danger);font-weight:600;">View Stock Status &rarr;</a>
-            </p>
-        </div>
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h3><i class="fas fa-boxes-stacked"></i> Products</h3>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline btn-sm">
+            View All Products
+        </a>
     </div>
-}
+    <div class="card-body">
+        @if (Model.Products.Any())
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-card">
+                        <a class="product-card-link" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+                            <div class="product-thumb">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" />
+                                }
+                                else
+                                {
+                                    <span class="product-initial">@product.Name.Substring(0, Math.Min(2, product.Name.Length)).ToUpper()</span>
+                                }
+                                @if (product.TotalStock <= 0)
+                                {
+                                    <span class="product-stock-badge out">Out of Stock</span>
+                                }
+                                else if (product.TotalStock <= product.MinimumStock)
+                                {
+                                    <span class="product-stock-badge low">@product.TotalStock left</span>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <h4>@product.Name</h4>
+                                <span class="product-category">@product.CategoryName</span>
+                                <div class="product-price">@CurrencyHelper.FormatCurrency(product.SalesPrice)</div>
+                            </div>
+                        </a>
+                        <div class="product-actions">
+                            @if (product.TotalStock > product.MinimumStock)
+                            {
+                                <a asp-controller="Sales" asp-action="POS" asp-route-id="@product.Id" class="btn btn-accent btn-sm" title="Sell">
+                                    <i class="fas fa-cash-register"></i> Sell
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="btn btn-danger btn-sm" title="Out of Stock">
+                                    <i class="fas fa-times"></i> Unavailable
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-boxes-stacked"></i>
+                <h3>No products available</h3>
+                <p>Add products to start selling.</p>
+            </div>
+        }
+    </div>
+</div>
 
 <div class="card">
     <div class="card-header">
@@ -93,8 +266,8 @@
                     {
                         <tr>
                             <td><strong>@product.ProductName</strong></td>
-                            <td data-count-up data-value="@product.QuantitySold">0</td>
-                            <td data-count-up data-prefix="₦" data-value="@product.Revenue" data-decimals="2">₦0.00</td>
+                            <td>@product.QuantitySold</td>
+                            <td>@CurrencyHelper.FormatCurrency(product.Revenue)</td>
                         </tr>
                     }
                 }
@@ -111,43 +284,24 @@
     </div>
 </div>
 
-@section Scripts {
-<script>
-function countUp(el, target, prefix, decimals, duration) {
-    prefix = prefix || '';
-    decimals = decimals || 0;
-    duration = duration || 1200;
-    var start = 0;
-    var startTime = null;
-    var isFloat = decimals > 0;
-
-    function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
-
-    function step(timestamp) {
-        if (!startTime) startTime = timestamp;
-        var progress = Math.min((timestamp - startTime) / duration, 1);
-        var eased = easeOutQuart(progress);
-        var current = start + (target - start) * eased;
-
-        if (isFloat) {
-            el.textContent = prefix + current.toLocaleString('en-NG', {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
-            });
-        } else {
-            el.textContent = prefix + Math.round(current).toLocaleString();
-        }
-
-        if (progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+<style>
+.summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
 }
-
-document.querySelectorAll('[data-count-up]').forEach(function(el) {
-    var target = parseFloat(el.getAttribute('data-value')) || 0;
-    var prefix = el.getAttribute('data-prefix') || '';
-    var decimals = parseInt(el.getAttribute('data-decimals')) || 0;
-    countUp(el, target, prefix, decimals);
-});
-</script>
+.summary-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
 }
+.summary-value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+}
+</style>

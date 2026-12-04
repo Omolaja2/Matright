@@ -63,7 +63,7 @@
                             <td>
                                 <div class="btn-group">
                                     <a asp-action="Edit" asp-route-id="@expense.Id" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
-                                    <form asp-action="Delete" asp-route-id="@expense.Id" method="post" style="display:inline" onsubmit="return confirm('Delete this expense?')">
+                                    <form asp-action="Delete" asp-route-id="@expense.Id" method="post" style="display:inline" data-confirm="Delete this expense?">
                                         <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
                                     </form>
                                 </div>

@@ -17,6 +17,9 @@ public class ProductService : IProductService
 
     public async Task<ProductListViewModel> GetAllProductsAsync(int storeId, string? search, int? categoryId, int? supplierId, int page = 1, int pageSize = 20)
     {
+        // Ensure all products have stock records
+        await EnsureStockRecordsExistAsync(storeId);
+
         var query = _context.Products
             .Include(p => p.Category)
             .Include(p => p.Supplier)
@@ -49,8 +52,8 @@ public class ProductService : IProductService
                 CostPrice = p.CostPrice,
                 SalesPrice = p.SalesPrice,
                 TotalStock = p.Stock != null ? p.Stock.StoreQuantity + p.Stock.ShelfQuantity : 0,
-                IsActive = p.IsActive,
-                ExpirationDate = p.ExpirationDate
+                MinimumStock = p.MinimumStock,
+                IsActive = p.IsActive
             })
             .ToListAsync();
 
@@ -88,27 +91,26 @@ public class ProductService : IProductService
         var product = new Product
         {
             Name = model.Name,
-            Barcode = model.Barcode,
+            Barcode = null,
             Description = model.Description,
             CategoryId = model.CategoryId,
-            SupplierId = model.SupplierId,
+            SupplierId = null,
             CostPrice = model.CostPrice,
             SalesPrice = model.SalesPrice,
-            TaxRate = model.TaxRate,
             MinimumStock = model.MinimumStock,
             ImageUrl = model.ImageUrl,
             StoreId = storeId,
-            IsActive = model.IsActive,
-            ExpirationDate = model.ExpirationDate
+            IsActive = model.IsActive
         };
 
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
 
-        _context.Stocks.Add(new Stock
-        {
+        _context.Stocks.Add(new Stock 
+        { 
             ProductId = product.Id,
-            StoreQuantity = model.Amount,
+            StoreQuantity = model.InitialStock,
+            ShelfQuantity = 0,
             ExpirationDate = model.ExpirationDate
         });
         await _context.SaveChangesAsync();
@@ -118,24 +120,34 @@ public class ProductService : IProductService
 
     public async Task UpdateProductAsync(ProductViewModel model, int storeId)
     {
-        var product = await _context.Products.FindAsync(model.Id)
+        var product = await _context.Products
+            .Include(p => p.Stock)
+            .FirstOrDefaultAsync(p => p.Id == model.Id)
             ?? throw new NotFoundException("Product", model.Id);
 
         if (product.StoreId != storeId)
             throw new NotFoundException("Product", model.Id);
 
         product.Name = model.Name;
-        product.Barcode = model.Barcode;
         product.Description = model.Description;
         product.CategoryId = model.CategoryId;
-        product.SupplierId = model.SupplierId;
         product.CostPrice = model.CostPrice;
         product.SalesPrice = model.SalesPrice;
-        product.TaxRate = model.TaxRate;
         product.MinimumStock = model.MinimumStock;
         product.ImageUrl = model.ImageUrl;
         product.IsActive = model.IsActive;
-        product.ExpirationDate = model.ExpirationDate;
+
+        // Add restock to store quantity
+        if (model.InitialStock > 0 && product.Stock != null)
+        {
+            product.Stock.StoreQuantity += model.InitialStock;
+        }
+
+        // Update expiration date if provided
+        if (model.ExpirationDate.HasValue && product.Stock != null)
+        {
+            product.Stock.ExpirationDate = model.ExpirationDate;
+        }
 
         await _context.SaveChangesAsync();
     }
@@ -154,6 +166,8 @@ public class ProductService : IProductService
 
     public async Task<List<Product>> SearchProductsAsync(string query, int storeId)
     {
+        await EnsureStockRecordsExistAsync(storeId);
+
         return await _context.Products
             .Include(p => p.Category)
             .Include(p => p.Stock)
@@ -161,5 +175,20 @@ public class ProductService : IProductService
             .OrderBy(p => p.Name)
             .Take(20)
             .ToListAsync();
+    }
+
+    private async Task EnsureStockRecordsExistAsync(int storeId)
+    {
+        var productsWithoutStock = await _context.Products
+            .Where(p => p.StoreId == storeId && p.IsActive && !p.IsDeleted && !_context.Stocks.Any(s => s.ProductId == p.Id))
+            .Select(p => p.Id)
+            .ToListAsync();
+
+        if (productsWithoutStock.Any())
+        {
+            var stockRecords = productsWithoutStock.Select(id => new Stock { ProductId = id });
+            _context.Stocks.AddRange(stockRecords);
+            await _context.SaveChangesAsync();
+        }
     }
 }
