@@ -157,6 +157,18 @@
         </main>
     </div>
 
+    <div class="ui-overlay" id="uiOverlay"></div>
+    <div class="ui-modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="ui-modal-icon" id="confirmIcon"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="ui-modal-title" id="confirmTitle">Are you sure?</div>
+        <div class="ui-modal-message" id="confirmMessage"></div>
+        <div class="ui-modal-actions">
+            <button type="button" class="btn btn-outline" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+        </div>
+    </div>
+    <div class="ui-toast-stack" id="toastStack"></div>
+
     <script src="~/js/app.js" asp-append-version="true"></script>
     <script>
         function toggleNotifications() {

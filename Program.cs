@@ -11,8 +11,6 @@ var builder = WebApplication.CreateBuilder(args);
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
-    .WriteTo.Console()
-    .WriteTo.File("logs/pharmarket-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 30)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -25,7 +23,7 @@ try
     var serverVersion = new MySqlServerVersion(new Version(8, 0, 30));
 
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseMySql(connectionString, serverVersion));
+        options.UseMySql(connectionString, serverVersion, mysqlOptions => mysqlOptions.EnableRetryOnFailure()));
 
     builder.Services.AddApplicationServices();
     builder.Services.AddScoped<IAuthService, AuthService>();

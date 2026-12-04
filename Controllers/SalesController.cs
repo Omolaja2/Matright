@@ -22,11 +22,36 @@ public class SalesController : BaseController
         _context = context;
     }
 
-    public IActionResult POS()
+    public async Task<IActionResult> POS(int? id)
     {
         var storeId = User.GetStoreId();
         if (!storeId.HasValue) return RedirectToAction("Setup", "Store");
-        return View(new POSViewModel());
+
+        var model = new POSViewModel();
+        if (id.HasValue)
+        {
+            var product = await _context.Products
+                .AsNoTracking()
+                .Include(p => p.Stock)
+                .FirstOrDefaultAsync(p => p.Id == id.Value && p.StoreId == storeId.Value && p.IsActive && !p.IsDeleted);
+
+            if (product != null && product.SalesPrice > 0 && product.Stock != null &&
+                product.Stock.StoreQuantity + product.Stock.ShelfQuantity > 0)
+            {
+                model.CartItems.Add(new POSItem
+                {
+                    ProductId = product.Id,
+                    ProductName = product.Name,
+                    Barcode = product.Barcode,
+                    Quantity = 1,
+                    UnitPrice = product.SalesPrice,
+                    CostPrice = product.CostPrice,
+                    AvailableStock = product.Stock.StoreQuantity + product.Stock.ShelfQuantity
+                });
+            }
+        }
+
+        return View(model);
     }
 
     [HttpPost]
@@ -36,9 +61,16 @@ public class SalesController : BaseController
         var storeId = User.GetStoreId();
         if (!storeId.HasValue) return RedirectToAction("Setup", "Store");
 
-        if (!model.Items.Any())
+        if (!ModelState.IsValid)
         {
-            SetErrorMessage("Cart is empty. Please add items before processing.");
+            SetErrorMessage("Sale details are incomplete. Please check the cart and payment details.");
+            return RedirectToAction(nameof(POS));
+        }
+
+        if (!model.Items.Any() || model.Items.Any(i => i.UnitPrice <= 0 || i.Quantity <= 0) ||
+            model.Items.Sum(i => i.UnitPrice * i.Quantity) <= 0)
+        {
+            SetErrorMessage("Cart summary price is empty. Please add a product before processing.");
             return RedirectToAction(nameof(POS));
         }
 

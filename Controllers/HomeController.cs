@@ -17,13 +17,13 @@ public class HomeController : BaseController
         _notificationService = notificationService;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(DateTime? salesDate)
     {
         var storeId = User.GetStoreId();
         if (!storeId.HasValue)
             return RedirectToAction("Setup", "Store");
 
-        var dashboardData = await _reportsService.GetDashboardDataAsync(storeId.Value);
+        var dashboardData = await _reportsService.GetDashboardDataAsync(storeId.Value, salesDate);
         ViewBag.UnreadNotificationCount = await _notificationService.GetUnreadCountAsync(storeId.Value);
         return View(dashboardData);
     }

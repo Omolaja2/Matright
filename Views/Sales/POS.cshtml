@@ -1,6 +1,16 @@
 @model POSViewModel
 @{
     ViewData["Title"] = "Point of Sale";
+    var initialCart = System.Text.Json.JsonSerializer.Serialize(Model.CartItems.Select(i => new
+    {
+        productId = i.ProductId,
+        productName = i.ProductName,
+        barcode = i.Barcode,
+        unitPrice = i.UnitPrice,
+        costPrice = i.CostPrice,
+        quantity = i.Quantity,
+        availableStock = i.AvailableStock
+    }));
 }
 
 @section Styles {
@@ -207,11 +217,17 @@
 
 @section Scripts {
 <script>
-    let cart = [];
+    let cart = @Html.Raw(initialCart);
     let selectedProduct = null;
     const formatCurrency = (amount) => {
         return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(amount);
     };
+
+    function isCartValid() {
+        if (cart.length === 0) return false;
+        return cart.every(i => i.quantity > 0 && Number.isFinite(i.unitPrice) && i.unitPrice > 0) &&
+            cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0) > 0;
+    }
 
     const searchInput = document.getElementById('productSearch');
     const resultsDiv = document.getElementById('productResults');
@@ -255,6 +271,7 @@
 
     // Load products on page load
     loadAllProducts();
+    renderCart();
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.pos-search')) resultsDiv.classList.remove('show');
@@ -315,10 +332,10 @@
         if (!selectedProduct) return;
         
         const qty = parseInt(document.getElementById('modalQty').value) || 1;
-        const totalStock = (selectedProduct.storeQuantity || 0) + (selectedProduct.shelfQuantity || 0);
+        const totalStock = selectedProduct.availableStock ?? ((selectedProduct.storeQuantity || 0) + (selectedProduct.shelfQuantity || 0));
         
         if (qty > totalStock) {
-            alert('Not enough stock. Available: ' + totalStock);
+            PharMarket.toast('Not enough stock. Available: ' + totalStock, 'warning');
             return;
         }
 
@@ -332,7 +349,8 @@
                 barcode: selectedProduct.barcode || '',
                 unitPrice: selectedProduct.salesPrice,
                 costPrice: selectedProduct.costPrice || 0,
-                quantity: qty
+                quantity: qty,
+                availableStock: totalStock
             });
         }
         renderCart();
@@ -345,8 +363,13 @@
     }
 
     function updateQty(index, delta) {
-        cart[index].quantity += delta;
-        if (cart[index].quantity < 1) cart.splice(index, 1);
+        const item = cart[index];
+        if (delta > 0 && item.availableStock > 0 && item.quantity + delta > item.availableStock) {
+            PharMarket.toast('Not enough stock. Available: ' + item.availableStock, 'warning');
+            return;
+        }
+        item.quantity += delta;
+        if (item.quantity < 1) cart.splice(index, 1);
         renderCart();
     }
 
@@ -354,7 +377,7 @@
         const tbody = document.getElementById('cartBody');
         const emptyRow = document.getElementById('cartEmptyRow');
         tbody.innerHTML = '';
-        if (cart.length === 0) {
+        if (!isCartValid()) {
             tbody.innerHTML = '<tr id="cartEmptyRow"><td colspan="5"><div class="cart-empty"><i class="fas fa-shopping-cart"></i><div>No items in cart</div></div></td></tr>';
             document.getElementById('submitSale').disabled = true;
             updateTotals(0, 0);
@@ -397,16 +420,19 @@
 
     document.getElementById('amountPaid').addEventListener('input', calculateChange);
 
-    function clearCart() {
+    async function clearCart() {
         if (cart.length === 0) return;
-        if (!confirm('Clear all items from cart?')) return;
+        if (!await PharMarket.confirm('Clear all items from the cart?', { title: 'Clear cart', confirmText: 'Clear cart' })) return;
         cart = [];
         renderCart();
     }
 
     document.getElementById('posForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        if (cart.length === 0) return;
+        if (!isCartValid()) {
+            PharMarket.toast('Cart summary price is empty. Add a product before processing the sale.', 'warning');
+            return;
+        }
         const form = this;
         const existing = form.querySelectorAll('.dynamic-input');
         existing.forEach(el => el.remove());

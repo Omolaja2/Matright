@@ -1,6 +1,8 @@
 @model SalesReportViewModel
 @{
     ViewData["Title"] = "Sales History";
+    var groupByStaff = User.IsInRole("Admin");
+    var staffGroups = Model.Sales.GroupBy(s => s.UserId).ToList();
 }
 
 <div class="page-header">
@@ -77,6 +79,7 @@
                     <tr>
                         <th>Invoice</th>
                         <th>Date</th>
+                        <th>Product(s)</th>
                         <th>Staff</th>
                         <th>Items</th>
                         <th>Total</th>
@@ -97,6 +100,33 @@
                             </td>
                         </tr>
                     }
+                    else if (groupByStaff)
+                    {
+                        @foreach (var group in staffGroups)
+                        {
+                            <tr style="background:var(--bg);">
+                                <td colspan="8" style="padding:10px 16px;font-weight:700;">
+                                    <i class="fas fa-user-circle"></i> @group.First().StaffName
+                                    <span style="font-weight:400;color:var(--text-muted);margin-left:12px;">@group.Count() transactions &middot; @CurrencyHelper.FormatCurrency(group.Sum(s => s.TotalAmount))</span>
+                                </td>
+                            </tr>
+                            @foreach (var sale in group)
+                            {
+                                <tr>
+                                    <td><strong>@sale.InvoiceNumber</strong></td>
+                                    <td>@CurrencyHelper.FormatDateTime(sale.SaleDate)</td>
+                                    <td>@sale.ProductNames</td>
+                                    <td>@sale.StaffName</td>
+                                    <td>@sale.ItemCount</td>
+                                    <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
+                                    <td><span class="badge badge-@(sale.PaymentMethod == PaymentMethod.Cash ? "success" : sale.PaymentMethod == PaymentMethod.POS ? "info" : "warning")">@sale.PaymentMethod</span></td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@sale.Id" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i> View</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
                     else
                     {
                         @foreach (var sale in Model.Sales)
@@ -104,7 +134,8 @@
                             <tr>
                                 <td><strong>@sale.InvoiceNumber</strong></td>
                                 <td>@CurrencyHelper.FormatDateTime(sale.SaleDate)</td>
-                                <td>@(sale.CashierName ?? "N/A")</td>
+                                <td>@sale.ProductNames</td>
+                                <td>@sale.StaffName</td>
                                 <td>@sale.ItemCount</td>
                                 <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
                                 <td><span class="badge badge-@(sale.PaymentMethod == PaymentMethod.Cash ? "success" : sale.PaymentMethod == PaymentMethod.POS ? "info" : "warning")">@sale.PaymentMethod</span></td>

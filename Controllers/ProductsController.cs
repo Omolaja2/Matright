@@ -159,9 +159,9 @@ public class ProductsController : BaseController
                     SalesPrice = p.SalesPrice,
                     p.CostPrice,
                     Category = p.Category.Name,
-                    StoreQuantity = p.Stock.StoreQuantity,
-                    ShelfQuantity = p.Stock.ShelfQuantity,
-                    ExpirationDate = p.Stock.ExpirationDate,
+                    StoreQuantity = p.Stock == null ? 0 : p.Stock.StoreQuantity,
+                    ShelfQuantity = p.Stock == null ? 0 : p.Stock.ShelfQuantity,
+                    ExpirationDate = p.Stock == null ? (DateTime?)null : p.Stock.ExpirationDate,
                     MinimumStock = p.MinimumStock
                 })
                 .ToListAsync();

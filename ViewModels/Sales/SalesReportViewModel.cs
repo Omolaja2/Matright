@@ -24,5 +24,8 @@ public class SalesReportItem
     public decimal TotalAmount { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
     public string? CashierName { get; set; }
+    public int? UserId { get; set; }
+    public string StaffName { get; set; } = "Unknown";
+    public string ProductNames { get; set; } = string.Empty;
     public int ItemCount { get; set; }
 }

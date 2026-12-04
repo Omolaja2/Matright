@@ -22,6 +22,7 @@ public class DashboardViewModel
     public List<SalesTrend> SalesTrend { get; set; } = new();
     public List<ExpenseBreakdown> ExpenseBreakdown { get; set; } = new();
     public List<DashboardProduct> Products { get; set; } = new();
+    public DateTime SalesDate { get; set; }
     public List<RecentSale> RecentSales { get; set; } = new();
 }
 

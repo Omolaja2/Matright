@@ -1,6 +1,9 @@
 ﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    var groupSalesByStaff = User.IsInRole("Admin");
+    var dashboardColumns = groupSalesByStaff ? 10 : 9;
+    var staffSalesGroups = Model.RecentSales.GroupBy(s => s.UserId).ToList();
 }
 
 <div class="page-header">
@@ -49,9 +52,15 @@
 <div class="card" style="margin-bottom:24px;">
     <div class="card-header">
         <h3><i class="fas fa-history"></i> Sales History</h3>
-        <a asp-controller="Sales" asp-action="Index" class="btn btn-outline btn-sm">
-            View All Sales
-        </a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <form method="get" asp-controller="Home" asp-action="Index" style="display:flex;align-items:center;gap:6px;">
+                <input type="date" name="salesDate" class="form-control" style="width:150px;" value="@Model.SalesDate.ToString("yyyy-MM-dd")" />
+                <button type="submit" class="btn btn-outline btn-sm">View Day</button>
+            </form>
+            <a asp-controller="Sales" asp-action="Index" class="btn btn-outline btn-sm">
+                View All Sales
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="sales-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px;">
@@ -78,6 +87,11 @@
                     <tr>
                         <th>Invoice</th>
                         <th>Date</th>
+                        <th>Product(s)</th>
+                        @if (groupSalesByStaff)
+                        {
+                            <th>Staff</th>
+                        }
                         <th>Items</th>
                         <th>Sub Total</th>
                         <th>Tax</th>
@@ -87,13 +101,60 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model.RecentSales.Any())
+                    @if (!Model.RecentSales.Any())
+                    {
+                        <tr>
+                            <td colspan="@dashboardColumns" class="empty-state">
+                                @if (Model.SalesDate.Date == DateTime.UtcNow.Date)
+                                {
+                                    <p>No sales yet today</p>
+                                }
+                                else
+                                {
+                                    <p>No sales on @Model.SalesDate.ToString("MMMM d, yyyy")</p>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else if (groupSalesByStaff)
+                    {
+                        @foreach (var group in staffSalesGroups)
+                        {
+                            <tr style="background:var(--bg);">
+                                <td colspan="@dashboardColumns" style="padding:10px 16px;font-weight:700;">
+                                    <i class="fas fa-user-circle"></i> @group.First().StaffName
+                                    <span style="font-weight:400;color:var(--text-muted);margin-left:12px;">@group.Count() transactions &middot; @CurrencyHelper.FormatCurrency(group.Sum(s => s.TotalAmount))</span>
+                                </td>
+                            </tr>
+                            @foreach (var sale in group)
+                            {
+                                <tr>
+                                    <td><strong>@sale.InvoiceNumber</strong></td>
+                                    <td>@sale.SaleDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                    <td>@sale.ProductNames</td>
+                                    <td>@sale.StaffName</td>
+                                    <td>@sale.ItemCount</td>
+                                    <td>@CurrencyHelper.FormatCurrency(sale.SubTotal)</td>
+                                    <td>@CurrencyHelper.FormatCurrency(sale.TaxAmount)</td>
+                                    <td><strong>@CurrencyHelper.FormatCurrency(sale.TotalAmount)</strong></td>
+                                    <td><span class="badge badge-info">@sale.PaymentMethod</span></td>
+                                    <td>
+                                        <a asp-controller="Sales" asp-action="Details" asp-route-id="@sale.Id" class="btn btn-outline btn-sm" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                    else
                     {
                         @foreach (var sale in Model.RecentSales)
                         {
                             <tr>
                                 <td><strong>@sale.InvoiceNumber</strong></td>
                                 <td>@sale.SaleDate.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>@sale.ProductNames</td>
                                 <td>@sale.ItemCount</td>
                                 <td>@CurrencyHelper.FormatCurrency(sale.SubTotal)</td>
                                 <td>@CurrencyHelper.FormatCurrency(sale.TaxAmount)</td>
@@ -105,15 +166,8 @@
                                     </a>
                                 </td>
                             </tr>
+                            }
                         }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="8" class="empty-state">
-                                <p>No sales found. Start selling to see history.</p>
-                            </td>
-                        </tr>
                     }
                 </tbody>
             </table>
@@ -163,7 +217,7 @@
                         <div class="product-actions">
                             @if (product.TotalStock > product.MinimumStock)
                             {
-                                <a asp-controller="Sales" asp-action="POS" class="btn btn-accent btn-sm" title="Sell">
+                                <a asp-controller="Sales" asp-action="POS" asp-route-id="@product.Id" class="btn btn-accent btn-sm" title="Sell">
                                     <i class="fas fa-cash-register"></i> Sell
                                 </a>
                             }

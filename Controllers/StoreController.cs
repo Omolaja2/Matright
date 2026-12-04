@@ -97,7 +97,7 @@ public class StoreController : BaseController
             Name = store.Name,
             Address = store.Address,
             Description = store.Description,
-            OwnerName = store.OwnerName,
+            OwnerName = store.OwnerName ?? string.Empty,
             OwnerPosition = store.OwnerPosition,
             Phone = store.Phone,
             Email = store.Email

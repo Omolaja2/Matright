@@ -20,6 +20,7 @@ public class POSItem
     public decimal UnitPrice { get; set; }
     public decimal CostPrice { get; set; }
     public decimal TaxRate { get; set; }
+    public int AvailableStock { get; set; }
     public decimal Total => UnitPrice * Quantity;
 }
 

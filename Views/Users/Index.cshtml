@@ -63,15 +63,15 @@
                                             @(user.IsActive ? "Deactivate" : "Activate")
                                         </button>
                                     </form>
-                                    <form asp-action="ResetPassword" asp-route-id="@user.Id" method="post">
+                                    <form asp-action="ResetPassword" asp-route-id="@user.Id" method="post" data-confirm="Reset password for @user.FullName?">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline" title="Reset Password" onclick="return confirm('Reset password for @user.FullName?')">
+                                        <button type="submit" class="btn btn-sm btn-outline" title="Reset Password">
                                             <i class="fas fa-key"></i> Reset Password
                                         </button>
                                     </form>
-                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post">
+                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" data-confirm="Delete @user.FullName permanently? This cannot be undone.">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Delete @user.FullName permanently? This cannot be undone.')">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
                                             <i class="fas fa-trash"></i> Delete
                                         </button>
                                     </form>

@@ -100,6 +100,11 @@
                                         <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-outline btn-sm" title="Edit">
                                             <i class="fas fa-pen"></i>
                                         </a>
+                                        <form asp-action="Delete" asp-route-id="@product.Id" method="post" data-confirm="Delete @product.Name? It will be removed from all staff lists immediately." style="display:inline">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
                                     }
                                 </div>
                             </td>

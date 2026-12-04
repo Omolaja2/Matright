@@ -64,9 +64,9 @@
 </div>
 
 <div style="max-width:560px;margin-top:20px">
-    <form asp-action="ResetPassword" asp-route-id="@Model.Id" method="post">
+    <form asp-action="ResetPassword" asp-route-id="@Model.Id" method="post" data-confirm="Generate a new password for @Model.FullName? The new password will be shown on screen and emailed to them.">
         @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline" onclick="return confirm('Generate a new password for @Model.FullName? The new password will be shown on screen and emailed to them.')">
+        <button type="submit" class="btn btn-outline">
             <i class="fas fa-key"></i> Reset Password
         </button>
     </form>

@@ -15,9 +15,10 @@ public class ReportsService : IReportsService
         _context = context;
     }
 
-    public async Task<DashboardViewModel> GetDashboardDataAsync(int storeId)
+    public async Task<DashboardViewModel> GetDashboardDataAsync(int storeId, DateTime? salesDate = null)
     {
         var today = DateTime.UtcNow.Date;
+        var selectedDate = (salesDate ?? today).Date;
         var weekStart = today.AddDays(-7);
         var monthStart = today.AddMonths(-1);
 
@@ -88,7 +89,7 @@ public class ReportsService : IReportsService
             })
             .ToListAsync();
 
-        var recentSales = await GetRecentSalesAsync(storeId, 10);
+        var recentSales = await GetRecentSalesAsync(storeId, selectedDate, 10);
 
         return new DashboardViewModel
         {
@@ -103,6 +104,7 @@ public class ReportsService : IReportsService
             UnreadNotificationCount = unreadNotifications,
             TopSellingProducts = topSellingProducts,
             Products = products,
+            SalesDate = selectedDate,
             RecentSales = recentSales
         };
     }
@@ -147,24 +149,38 @@ public class ReportsService : IReportsService
         };
     }
 
-    public async Task<List<RecentSale>> GetRecentSalesAsync(int storeId, int count = 10)
+    public async Task<List<RecentSale>> GetRecentSalesAsync(int storeId, DateTime? date = null, int count = 10)
     {
-        return await _context.Sales
+        var query = _context.Sales
             .AsNoTracking()
-            .Where(s => !s.IsDeleted && s.StoreId == storeId)
+            .Include(s => s.User)
+            .Include(s => s.SaleItems).ThenInclude(si => si.Product)
+            .Where(s => !s.IsDeleted && s.StoreId == storeId);
+
+        if (date.HasValue)
+        {
+            var start = date.Value.Date;
+            query = query.Where(s => s.SaleDate >= start && s.SaleDate < start.AddDays(1));
+        }
+
+        var sales = await query
             .OrderByDescending(s => s.SaleDate)
             .Take(count)
-            .Select(s => new RecentSale
-            {
-                Id = s.Id,
-                InvoiceNumber = s.InvoiceNumber,
-                SaleDate = s.SaleDate,
-                ItemCount = s.SaleItems.Count,
-                SubTotal = s.SubTotal,
-                TaxAmount = s.TaxAmount,
-                TotalAmount = s.TotalAmount,
-                PaymentMethod = s.PaymentMethod
-            })
             .ToListAsync();
+
+        return sales.Select(s => new RecentSale
+        {
+            Id = s.Id,
+            InvoiceNumber = s.InvoiceNumber,
+            SaleDate = s.SaleDate,
+            ItemCount = s.SaleItems.Count,
+            SubTotal = s.SubTotal,
+            TaxAmount = s.TaxAmount,
+            TotalAmount = s.TotalAmount,
+            PaymentMethod = s.PaymentMethod,
+            UserId = s.UserId,
+            StaffName = s.User?.FullName ?? s.CashierName ?? "Unknown",
+            ProductNames = string.Join(", ", s.SaleItems.Select(si => si.Product.Name))
+        }).ToList();
     }
 }

@@ -22,120 +22,124 @@ public class SalesService : ISalesService
         if (!model.Items.Any())
             throw new BadRequestException("Sale must contain at least one item.");
 
-        using var transaction = await _context.Database.BeginTransactionAsync();
-
-        try
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            decimal subTotal = 0;
+            _context.ChangeTracker.Clear();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            var saleItems = new List<SaleItem>();
-
-            foreach (var item in model.Items)
+            try
             {
-                var product = await _context.Products
-                    .Include(p => p.Stock)
-                    .FirstOrDefaultAsync(p => p.Id == item.ProductId && p.StoreId == storeId)
-                    ?? throw new NotFoundException("Product", item.ProductId);
+                decimal subTotal = 0;
 
-                if (product.Stock == null || (product.Stock.StoreQuantity + product.Stock.ShelfQuantity) < item.Quantity)
-                    throw new BadRequestException($"Insufficient stock for {product.Name}.");
+                var saleItems = new List<SaleItem>();
 
-                var itemTotal = item.UnitPrice * item.Quantity;
-
-                subTotal += itemTotal;
-
-                saleItems.Add(new SaleItem
+                foreach (var item in model.Items)
                 {
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.UnitPrice,
-                    CostPrice = product.CostPrice,
-                    Total = itemTotal
+                    var product = await _context.Products
+                        .Include(p => p.Stock)
+                        .FirstOrDefaultAsync(p => p.Id == item.ProductId && p.StoreId == storeId)
+                        ?? throw new NotFoundException("Product", item.ProductId);
+
+                    if (product.Stock == null || (product.Stock.StoreQuantity + product.Stock.ShelfQuantity) < item.Quantity)
+                        throw new BadRequestException($"Insufficient stock for {product.Name}.");
+
+                    var itemTotal = item.UnitPrice * item.Quantity;
+
+                    subTotal += itemTotal;
+
+                    saleItems.Add(new SaleItem
+                    {
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity,
+                        UnitPrice = item.UnitPrice,
+                        CostPrice = product.CostPrice,
+                        Total = itemTotal
+                    });
+
+                    var toDeduct = item.Quantity;
+                    if (product.Stock.ShelfQuantity >= toDeduct)
+                    {
+                        product.Stock.ShelfQuantity -= toDeduct;
+                    }
+                    else
+                    {
+                        toDeduct -= product.Stock.ShelfQuantity;
+                        product.Stock.ShelfQuantity = 0;
+                        product.Stock.StoreQuantity -= toDeduct;
+                    }
+
+                    var remaining = product.Stock.StoreQuantity + product.Stock.ShelfQuantity;
+                    if (remaining <= product.MinimumStock && remaining > 0)
+                    {
+                        _context.Notifications.Add(new Notification
+                        {
+                            StoreId = storeId,
+                            Title = "Low Stock Alert",
+                            Message = $"{product.Name} is running low. Only {remaining} left in stock.",
+                            Type = "warning",
+                            ProductId = product.Id
+                        });
+                    }
+                    else if (remaining == 0)
+                    {
+                        _context.Notifications.Add(new Notification
+                        {
+                            StoreId = storeId,
+                            Title = "Out of Stock",
+                            Message = $"{product.Name} is now out of stock!",
+                            Type = "danger",
+                            ProductId = product.Id
+                        });
+                    }
+                }
+
+                var totalAmount = subTotal;
+                var change = model.PaymentMethod == PaymentMethod.Cash
+                    ? Math.Max(0, model.AmountPaid - totalAmount)
+                    : 0;
+
+                var sale = new Sale
+                {
+                    InvoiceNumber = GenerateInvoiceNumber(),
+                    SaleDate = DateTime.UtcNow,
+                    SubTotal = subTotal,
+                    TaxAmount = 0,
+                    TotalAmount = totalAmount,
+                    PaymentMethod = model.PaymentMethod,
+                    AmountPaid = model.AmountPaid,
+                    ChangeGiven = change,
+                    CashierName = model.CashierName,
+                    StoreId = storeId,
+                    UserId = userId,
+                    SaleItems = saleItems
+                };
+
+                _context.Sales.Add(sale);
+
+                _context.Transactions.Add(new Transaction
+                {
+                    Type = TransactionType.Sale,
+                    Amount = totalAmount,
+                    Direction = TransactionDirection.Credit,
+                    PaymentMethod = model.PaymentMethod,
+                    Description = $"Sale - {sale.InvoiceNumber}",
+                    TransactionDate = DateTime.UtcNow,
+                    RunningBalance = await CalculateRunningBalanceAsync(storeId) + totalAmount,
+                    StoreId = storeId
                 });
 
-                var toDeduct = item.Quantity;
-                if (product.Stock.ShelfQuantity >= toDeduct)
-                {
-                    product.Stock.ShelfQuantity -= toDeduct;
-                }
-                else
-                {
-                    toDeduct -= product.Stock.ShelfQuantity;
-                    product.Stock.ShelfQuantity = 0;
-                    product.Stock.StoreQuantity -= toDeduct;
-                }
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
 
-                // Check for low stock notification
-                var remaining = (product.Stock.StoreQuantity + product.Stock.ShelfQuantity);
-                if (remaining <= product.MinimumStock && remaining > 0)
-                {
-                    _context.Notifications.Add(new Notification
-                    {
-                        StoreId = storeId,
-                        Title = "Low Stock Alert",
-                        Message = $"{product.Name} is running low. Only {remaining} left in stock.",
-                        Type = "warning",
-                        ProductId = product.Id
-                    });
-                }
-                else if (remaining == 0)
-                {
-                    _context.Notifications.Add(new Notification
-                    {
-                        StoreId = storeId,
-                        Title = "Out of Stock",
-                        Message = $"{product.Name} is now out of stock!",
-                        Type = "danger",
-                        ProductId = product.Id
-                    });
-                }
+                return sale;
             }
-
-            var totalAmount = subTotal;
-            var change = model.PaymentMethod == PaymentMethod.Cash
-                ? Math.Max(0, model.AmountPaid - totalAmount)
-                : 0;
-
-            var sale = new Sale
+            catch
             {
-                InvoiceNumber = GenerateInvoiceNumber(),
-                SaleDate = DateTime.UtcNow,
-                SubTotal = subTotal,
-                TaxAmount = 0,
-                TotalAmount = totalAmount,
-                PaymentMethod = model.PaymentMethod,
-                AmountPaid = model.AmountPaid,
-                ChangeGiven = change,
-                CashierName = model.CashierName,
-                StoreId = storeId,
-                UserId = userId,
-                SaleItems = saleItems
-            };
-
-            _context.Sales.Add(sale);
-
-            _context.Transactions.Add(new Transaction
-            {
-                Type = TransactionType.Sale,
-                Amount = totalAmount,
-                Direction = TransactionDirection.Credit,
-                PaymentMethod = model.PaymentMethod,
-                Description = $"Sale - {sale.InvoiceNumber}",
-                TransactionDate = DateTime.UtcNow,
-                RunningBalance = await CalculateRunningBalanceAsync(storeId) + totalAmount,
-                StoreId = storeId
-            });
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return sale;
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+                await transaction.RollbackAsync();
+                throw;
+            }
+        });
     }
 
     public async Task<SalesReportViewModel> GetSalesReportAsync(int storeId, DateTime? startDate, DateTime? endDate, PaymentMethod? paymentMethod, int? userId = null)
@@ -157,28 +161,35 @@ public class SalesService : ISalesService
             query = query.Where(s => s.UserId == userId.Value);
 
         var sales = await query
+            .Include(s => s.User)
+            .Include(s => s.SaleItems).ThenInclude(si => si.Product)
             .OrderByDescending(s => s.SaleDate)
-            .Select(s => new SalesReportItem
-            {
-                Id = s.Id,
-                InvoiceNumber = s.InvoiceNumber,
-                SaleDate = s.SaleDate,
-                SubTotal = s.SubTotal,
-                TaxAmount = s.TaxAmount,
-                TotalAmount = s.TotalAmount,
-                PaymentMethod = s.PaymentMethod,
-                CashierName = s.CashierName,
-                ItemCount = s.SaleItems.Count
-            })
             .ToListAsync();
+
+        var items = sales.Select(s => new SalesReportItem
+        {
+            Id = s.Id,
+            InvoiceNumber = s.InvoiceNumber,
+            SaleDate = s.SaleDate,
+            SubTotal = s.SubTotal,
+            TaxAmount = s.TaxAmount,
+            TotalAmount = s.TotalAmount,
+            PaymentMethod = s.PaymentMethod,
+            CashierName = s.CashierName,
+            UserId = s.UserId,
+            StaffName = s.User?.FullName ?? s.CashierName ?? "Unknown",
+            ProductNames = string.Join(", ", s.SaleItems.Select(si => si.Product.Name)),
+            ItemCount = s.SaleItems.Count
+        }).ToList();
 
         return new SalesReportViewModel
         {
             StartDate = startDate,
             EndDate = endDate,
             PaymentMethodFilter = paymentMethod,
-            UserIdFilter = userId,
-            Sales = sales
+        UserIdFilter = userId,
+        Sales = items
+
         };
     }
 

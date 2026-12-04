@@ -13,9 +13,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Confirm delete actions
 function confirmDelete(formId) {
-    if (confirm('Are you sure you want to delete this item? This action cannot be undone.')) {
-        document.getElementById(formId).submit();
-    }
+    window.PharMarket.confirm('Are you sure you want to delete this item? This action cannot be undone.', { title: 'Delete item', confirmText: 'Delete' }).then(function (ok) {
+        if (ok) document.getElementById(formId).submit();
+    });
 }
 
 // Format currency display
