@@ -101,7 +101,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9951),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 208, DateTimeKind.Utc).AddTicks(6958),
                             Description = "General products",
                             IsDeleted = false,
                             Name = "General",
@@ -110,7 +110,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9965),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 208, DateTimeKind.Utc).AddTicks(6974),
                             Description = "Electronic devices and accessories",
                             IsDeleted = false,
                             Name = "Electronics",
@@ -119,7 +119,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9968),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 208, DateTimeKind.Utc).AddTicks(6978),
                             Description = "Food and grocery items",
                             IsDeleted = false,
                             Name = "Groceries",
@@ -128,7 +128,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9972),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 208, DateTimeKind.Utc).AddTicks(6982),
                             Description = "Household essentials",
                             IsDeleted = false,
                             Name = "Household",
@@ -137,7 +137,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 16, DateTimeKind.Utc).AddTicks(9975),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 208, DateTimeKind.Utc).AddTicks(6985),
                             Description = "Personal hygiene products",
                             IsDeleted = false,
                             Name = "Personal Care",
@@ -270,6 +270,9 @@ namespace PharMarket.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<DateTime?>("ExpirationDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -296,9 +299,6 @@ namespace PharMarket.Migrations
 
                     b.Property<int?>("SupplierId")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("TaxRate")
-                        .HasColumnType("decimal(5,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -438,6 +438,10 @@ namespace PharMarket.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
@@ -620,7 +624,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 14, DateTimeKind.Utc).AddTicks(8333),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 206, DateTimeKind.Utc).AddTicks(5410),
                             IsActive = true,
                             IsDeleted = false,
                             Name = "Default Store"
@@ -716,7 +720,7 @@ namespace PharMarket.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 9, 1, 2, 24, 4, 17, DateTimeKind.Utc).AddTicks(5012),
+                            CreatedAt = new DateTime(2026, 12, 7, 2, 11, 59, 209, DateTimeKind.Utc).AddTicks(1987),
                             IsDeleted = false,
                             IsEnabled = true,
                             StoreId = 1,

@@ -14,7 +14,7 @@
             <i class="fas fa-money-bill-wave"></i>
         </div>
         <span class="stat-label" style="font-size:14px;">Cash Balance</span>
-        <span class="stat-value" style="font-size:42px; line-height:1.2; @(balance < 0 ? "color:var(--danger);" : "")">
+        <span class="stat-value" style="font-size:clamp(24px,9vw,42px); line-height:1.2; overflow-wrap:anywhere; @(balance < 0 ? "color:var(--danger);" : "")">
             @using PharMarket.Helpers
             @CurrencyHelper.FormatCurrency(balance)
         </span>
