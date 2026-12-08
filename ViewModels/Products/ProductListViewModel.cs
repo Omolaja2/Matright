@@ -24,4 +24,13 @@ public class ProductListItem
     public int TotalStock { get; set; }
     public int MinimumStock { get; set; }
     public bool IsActive { get; set; }
+    public DateTime? ExpirationDate { get; set; }
+    public string StockStatus => TotalStock <= 0 ? "OutOfStock" : TotalStock <= 10 ? "LowStock" : "InStock";
+}
+
+public enum StockStatusLevel
+{
+    InStock,
+    LowStock,
+    OutOfStock
 }

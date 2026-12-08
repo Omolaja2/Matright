@@ -8,9 +8,11 @@ public class SalesReportViewModel
     public DateTime? EndDate { get; set; }
     public PaymentMethod? PaymentMethodFilter { get; set; }
     public int? UserIdFilter { get; set; }
+    public int CurrentPage { get; set; } = 1;
+    public int TotalPages { get; set; }
     public List<SalesReportItem> Sales { get; set; } = new();
-    public decimal TotalSales => Sales.Sum(s => s.TotalAmount);
-    public int TotalTransactions => Sales.Count;
+    public decimal TotalSales { get; set; }
+    public int TotalTransactions { get; set; }
     public decimal AverageTransactionValue => TotalTransactions > 0 ? TotalSales / TotalTransactions : 0;
 }
 

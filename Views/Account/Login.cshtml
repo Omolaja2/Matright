@@ -42,6 +42,11 @@
         .password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
         .password-toggle:hover { color: var(--text); }
         .password-toggle svg { width: 18px; height: 18px; }
+        @@media (max-width: 480px) {
+            body { padding: 16px; align-items: flex-start; padding-top: 32px; }
+            .auth-card { padding: 32px 22px; border-radius: 14px; }
+            .auth-logo { margin-bottom: 28px; }
+        }
     </style>
     <script>
         function togglePassword(btn) {

@@ -85,7 +85,7 @@ public class SalesController : BaseController
         var storeId = User.GetStoreId();
         if (!storeId.HasValue) return RedirectToAction("Setup", "Store");
 
-        var model = await _salesService.GetSalesReportAsync(storeId.Value, startDate, endDate, paymentMethod, userId);
+        var (model, _) = await _salesService.GetSalesReportAsync(storeId.Value, startDate, endDate, paymentMethod, userId: userId);
         
         var staff = await _context.Users
             .Where(u => u.StoreId == storeId.Value && u.IsActive)

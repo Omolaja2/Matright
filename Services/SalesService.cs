@@ -142,7 +142,7 @@ public class SalesService : ISalesService
         });
     }
 
-    public async Task<SalesReportViewModel> GetSalesReportAsync(int storeId, DateTime? startDate, DateTime? endDate, PaymentMethod? paymentMethod, int? userId = null)
+    public async Task<(SalesReportViewModel Model, int TotalCount)> GetSalesReportAsync(int storeId, DateTime? startDate, DateTime? endDate, PaymentMethod? paymentMethod, int page = 1, int pageSize = 20, int? userId = null)
     {
         var query = _context.Sales
             .AsNoTracking()
@@ -160,10 +160,15 @@ public class SalesService : ISalesService
         if (userId.HasValue)
             query = query.Where(s => s.UserId == userId.Value);
 
+        var totalCount = await query.CountAsync();
+        var totalSales = await query.SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
+
         var sales = await query
             .Include(s => s.User)
             .Include(s => s.SaleItems).ThenInclude(si => si.Product)
             .OrderByDescending(s => s.SaleDate)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
         var items = sales.Select(s => new SalesReportItem
@@ -182,15 +187,20 @@ public class SalesService : ISalesService
             ItemCount = s.SaleItems.Count
         }).ToList();
 
-        return new SalesReportViewModel
+        var model = new SalesReportViewModel
         {
             StartDate = startDate,
             EndDate = endDate,
             PaymentMethodFilter = paymentMethod,
-        UserIdFilter = userId,
-        Sales = items
-
+            UserIdFilter = userId,
+            CurrentPage = page,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            TotalSales = totalSales,
+            TotalTransactions = totalCount,
+            Sales = items
         };
+
+        return (model, totalCount);
     }
 
     public async Task<SaleDetailsViewModel?> GetSaleDetailsAsync(int saleId, int storeId)
